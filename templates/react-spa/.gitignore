@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+.tanstack/
+dist/
+coverage/
+
+# Secrets and personal settings. The shared defaults are in .env.development.
+.env
+.env.local
+.env.*.local
+
+# When Claude Code runs `pnpm install`, pnpm links the skills of packages into .claude/skills and
+# lists the links in this file.
+.claude/skills/.gitignore
+
+.DS_Store

@@ -1,0 +1,8 @@
+# `pnpm install` links the skills that approved packages ship into this folder and lists them below.
+# Approve a package under `permissions` in pnpm-workspace.yaml.
+# pnpm
+/react-router
+/router-plugin
+/router-query
+/sonsu-lee-lint-setup
+# pnpm end
