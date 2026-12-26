@@ -22,6 +22,8 @@ pnpm dev         # http://localhost:3000
 
 The settings for development are in `.env.development`. Put values that are only for your computer in `.env.development.local`.
 
+When `pnpm db:up` says that the port is already allocated, run `pnpm db:down` in the other project, or change `127.0.0.1:5432` in `docker-compose.yml` and `.env.development`. Every new project starts with the same port.
+
 `pnpm install` also sets up the Git hooks. A commit checks the format and the message ([Conventional Commits](https://www.conventionalcommits.org/)). A push checks the name of the branch, such as `feat/note-search`. The checks are in `.husky/`.
 
 ## Deploy
