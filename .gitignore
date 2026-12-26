@@ -1,0 +1,4 @@
+/target/
+# Created by pnpm when an agent installs a template.
+/templates/*/.claude/
+.DS_Store
