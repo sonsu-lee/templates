@@ -1,0 +1,20 @@
+# Supply-chain settings: wait 3 days before using a release, and run no install scripts except the
+# ones listed in allowBuilds.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - '@sonsu-lee/*'
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+
+allowBuilds:
+  esbuild: true
+
+# typescript-eslint, which the TanStack lint plugin uses, does not list TypeScript 7 yet.
+overrides:
+  '@typescript-eslint/*>typescript:peer': '>=5.0.0'
+
+# Packages whose agent skills are linked into .agents/skills on install.
+permissions:
+  '@sonsu-lee/oxlint-config': { skills: true }
