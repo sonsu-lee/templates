@@ -1,0 +1,81 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+  # A project made from each template, from its first check to the pages it serves.
+  project:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: next-ssr
+            # The server sends the page with the notes in it.
+            page: '>first</li>'
+          - template: react-spa
+            # The browser adds the notes.
+            page: '<div id="root">'
+          - template: astro-static
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo-app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          version: 12.30.1
+          install: false
+
+      - name: Create
+        working-directory: .
+        run: cargo run --locked -- create demo-app --template ${{ matrix.template }}
+
+      - name: Check
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+
+      - name: Run with the database
+        if: matrix.template != 'astro-static'
+        env:
+          DATABASE_URL: postgresql://app:app@127.0.0.1:5432/demo-app
+          PAGE: ${{ matrix.page }}
+        run: |
+          pnpm db:up
+          pnpm db:migrate
+          pnpm start &
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 --json '{"id":"11111111-1111-4111-8111-111111111111","title":"first"}' http://localhost:3000/api/notes
+          curl -fsS http://localhost:3000/ | grep "$PAGE"
+          # Browsers send a DELETE without its length, which a middleware must cope with.
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE http://localhost:3000/api/missing)" = 404
+
+      - name: Look for the static pages
+        if: matrix.template == 'astro-static'
+        run: ls dist/index.html dist/404.html dist/posts/first-post/index.html dist/rss.xml dist/sitemap-index.xml
