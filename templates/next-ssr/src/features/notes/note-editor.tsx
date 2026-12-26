@@ -38,6 +38,7 @@ const styles = stylex.create({
   // the button below would move away from the pointer that is pressing it.
   field: { display: 'grid', gridTemplateRows: 'auto auto minmax(1.5em, auto)', gap: 4 },
   error: { margin: 0, color: 'firebrick' },
+  actions: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 },
 });
 
 interface NoteEditorProps {
@@ -101,9 +102,14 @@ export function NoteEditor({
                 {error}
               </p>
             )}
-            <Button type="submit" isPending={isSaving} className={classes(controls.button)}>
-              Save
-            </Button>
+            <div {...stylex.props(styles.actions)}>
+              <Button slot="close" isDisabled={isSaving} className={classes(controls.button)}>
+                Cancel
+              </Button>
+              <Button type="submit" isPending={isSaving} className={classes(controls.button)}>
+                Save
+              </Button>
+            </div>
           </form>
         </Dialog>
       </Modal>
