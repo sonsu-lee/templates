@@ -1,5 +1,5 @@
 {
-  "name": "@sonsu-lee/stamp",
+  "name": "@sonsu-lee/templates",
   "version": "0.0.0",
   "description": "Creates a project from a template",
   "license": "MIT",
@@ -9,7 +9,7 @@
   },
   "type": "module",
   "bin": {
-    "stamp": "stamp.js"
+    "templates": "cli.js"
   },
   "files": [
     "bin"

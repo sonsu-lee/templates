@@ -36,7 +36,7 @@ jobs:
             rustup target add "$1"
             cargo build --release --locked --target "$1"
             mkdir -p "npm/bin/$2"
-            cp "target/$1/release/stamp" "npm/bin/$2/"
+            cp "target/$1/release/templates" "npm/bin/$2/"
           }
           build aarch64-apple-darwin darwin-arm64
           build x86_64-apple-darwin darwin-x64
@@ -51,7 +51,7 @@ jobs:
           npm pack
 
       - name: Try the package
-        run: npm exec --yes --package ./npm/*.tgz -- stamp create demo-app --no-install
+        run: npm exec --yes --package ./npm/*.tgz -- templates create demo-app --no-install
 
       - name: Publish
         run: npm publish ./npm/*.tgz

@@ -1,14 +1,14 @@
 # templates
 
-Templates for new projects, and `stamp`, the CLI that copies them.
+Templates for new projects, and the CLI that copies them.
 
 ## Create a project
 
 You need macOS or Linux, Git, Node.js 22 or later, and pnpm 12. `next-ssr` and `react-spa` also need Docker to run the database for development.
 
 ```sh
-pnpm dlx @sonsu-lee/stamp create my-app                         # uses next-ssr when you name no template
-pnpm dlx @sonsu-lee/stamp create my-app --template react-spa    # uses another template
+pnpm dlx @sonsu-lee/templates create my-app                         # uses next-ssr when you name no template
+pnpm dlx @sonsu-lee/templates create my-app --template react-spa    # uses another template
 ```
 
 The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. Run the commands it prints, and the app starts.
@@ -81,7 +81,7 @@ Create a folder in `templates/`. Its name becomes a value of the `--template` op
 The CLI contains the templates, so a changed template reaches new projects only with a new version.
 
 1. Raise `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and push both to `main`.
-2. Push a tag with the same version, such as `git tag v0.2.0 && git push origin v0.2.0`. The `Publish` workflow builds the binaries and publishes `@sonsu-lee/stamp` to npm. It needs no token, because the package names this workflow as its [trusted publisher](https://docs.npmjs.com/trusted-publishers).
+2. Push a tag with the same version, such as `git tag v0.2.0 && git push origin v0.2.0`. The `Publish` workflow builds the binaries and publishes `@sonsu-lee/templates` to npm. It needs no token, because the package names this workflow as its [trusted publisher](https://docs.npmjs.com/trusted-publishers).
 
 ## License
 

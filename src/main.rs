@@ -1,4 +1,4 @@
-//! `stamp create <folder>` copies a project from `templates/` and makes it ready to run.
+//! `templates create <folder>` copies a project from `templates/` and makes it ready to run.
 
 mod project;
 mod template;
@@ -70,7 +70,7 @@ mod tests {
 
     #[test]
     fn the_default_template_is_used_when_none_is_chosen() {
-        let cli = Cli::try_parse_from(["stamp", "create", "shop"]).unwrap();
+        let cli = Cli::try_parse_from(["templates", "create", "shop"]).unwrap();
 
         let Command::Create { template, .. } = cli.command;
         assert_eq!(template, template::DEFAULT);
