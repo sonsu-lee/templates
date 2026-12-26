@@ -1,0 +1,57 @@
+name: Publish
+
+# A release is a tag on main, such as v0.1.0. It has to match the version in Cargo.toml.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  # Proves to npm which workflow this is. npm trusts it, so there is no token to store:
+  # https://docs.npmjs.com/trusted-publishers
+  id-token: write
+
+jobs:
+  publish:
+    # One Mac builds every binary. The Linux ones are static, so they need no other tools.
+    runs-on: macos-latest
+    env:
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The next step needs the commits between the tag and main.
+          fetch-depth: 0
+
+      - name: Check the tag
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          test "$GITHUB_REF_NAME" = "v$(cargo pkgid | cut -d '#' -f 2 | cut -d '@' -f 2)"
+
+      - name: Build
+        run: |
+          build() {
+            rustup target add "$1"
+            cargo build --release --locked --target "$1"
+            mkdir -p "npm/bin/$2"
+            cp "target/$1/release/stamp" "npm/bin/$2/"
+          }
+          build aarch64-apple-darwin darwin-arm64
+          build x86_64-apple-darwin darwin-x64
+          build aarch64-unknown-linux-musl linux-arm64
+          build x86_64-unknown-linux-musl linux-x64
+
+      - name: Pack
+        working-directory: npm
+        run: |
+          cp ../README.md ../LICENSE .
+          npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version
+          npm pack
+
+      - name: Try the package
+        run: npm exec --yes --package ./npm/*.tgz -- stamp create demo-app --no-install
+
+      - name: Publish
+        run: npm publish ./npm/*.tgz

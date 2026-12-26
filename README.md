@@ -4,12 +4,11 @@ Templates for new projects, and `stamp`, the CLI that copies them.
 
 ## Create a project
 
-You need Rust, Git, and pnpm 12. `next-ssr` and `react-spa` also need Docker to run the database for development.
+You need macOS or Linux, Git, Node.js 22 or later, and pnpm 12. `next-ssr` and `react-spa` also need Docker to run the database for development.
 
 ```sh
-cargo install --path .                      # once, and again after you change a template
-stamp create my-app                         # uses next-ssr when you name no template
-stamp create my-app --template react-spa    # uses another template
+pnpm dlx @sonsu-lee/stamp create my-app                         # uses next-ssr when you name no template
+pnpm dlx @sonsu-lee/stamp create my-app --template react-spa    # uses another template
 ```
 
 The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. Run the commands it prints, and the app starts.
@@ -62,7 +61,7 @@ pnpm check
 ```
 
 - Keep files with the same path identical in every template. When you change one, copy it to the others. `cargo test` fails when they differ. List a file that has to differ in `MAY_DIFFER` in `src/template.rs`.
-- Run `git add` for a new file, then install the CLI again. The CLI contains only files that Git tracks.
+- Run `git add` for a new file, then try it with `cargo run -- create ../my-app`. The CLI contains only files that Git tracks.
 - The text `my-app` becomes the name of the project in every file. This includes the name of the database for development.
 - Write skills about what the linter, the type check, and the build do not catch. Include only code that you have run.
 - Write documents and comments the way the `AGENTS.md` of the templates says. All templates have to read as if one person wrote them.
@@ -76,3 +75,14 @@ Add one when the kind of project or the place where it runs differs from the exi
 Create a folder in `templates/`. Its name becomes a value of the `--template` option. Name it `<main technology>-<how the screens are drawn>`. Then the name alone tells what you get, and another kind of project with the same technology does not clash with it. Copy the shared files from an existing template. In `.github/workflows/ci.yml`, add the name to `matrix` and adjust the steps that depend on the template.
 
 `DEFAULT` in `src/template.rs` is the template you get when you name none. Set it to the one you use most.
+
+## Release
+
+The CLI contains the templates, so a changed template reaches new projects only with a new version.
+
+1. Raise `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and push both to `main`.
+2. Push a tag with the same version, such as `git tag v0.2.0 && git push origin v0.2.0`. The `Publish` workflow builds the binaries and publishes `@sonsu-lee/stamp` to npm. It needs no token, because the package names this workflow as its [trusted publisher](https://docs.npmjs.com/trusted-publishers).
+
+## License
+
+[MIT](LICENSE)

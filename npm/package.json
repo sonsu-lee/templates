@@ -1,0 +1,31 @@
+{
+  "name": "@sonsu-lee/stamp",
+  "version": "0.0.0",
+  "description": "Creates a project from a template",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sonsu-lee/templates.git"
+  },
+  "type": "module",
+  "bin": {
+    "stamp": "stamp.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "arm64",
+    "x64"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

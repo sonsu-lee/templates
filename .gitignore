@@ -1,4 +1,9 @@
 /target/
+# Added to the npm package when it is published.
+/npm/bin/
+/npm/README.md
+/npm/LICENSE
+/npm/*.tgz
 # Created by pnpm when an agent installs a template.
 /templates/*/.claude/
 .DS_Store
