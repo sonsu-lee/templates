@@ -1,0 +1,47 @@
+{
+  "name": "my-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck",
+    "lint": "astro sync && oxlint && eslint . && stylelint \"src/**/*.{astro,css}\"",
+    "typecheck": "astro check",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@sonsu-lee/eslint-config": "0.4.0",
+    "@sonsu-lee/oxlint-config": "0.4.0",
+    "@sonsu-lee/stylelint-config": "0.4.0",
+    "@typescript-eslint/parser": "8.76.0",
+    "astro-eslint-parser": "3.2.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "husky": "9.1.7",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "stylelint": "18.2.0",
+    "typescript": "6.0.3"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.15.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.30.1"
+}

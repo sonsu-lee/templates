@@ -1,0 +1,5 @@
+# `pnpm install` links the skills that approved packages ship into this folder and lists them below.
+# Approve a package under `permissions` in pnpm-workspace.yaml.
+# pnpm
+/sonsu-lee-lint-setup
+# pnpm end

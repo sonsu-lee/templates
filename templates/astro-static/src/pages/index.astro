@@ -1,0 +1,41 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, listPosts, postPath } from '@/lib/posts';
+import { site } from '@/site';
+
+const posts = await listPosts();
+---
+
+<BaseLayout title={site.title} description={site.description}>
+  <h1>Posts</h1>
+  {posts.length === 0 && <p>No posts yet.</p>}
+  <ul>
+    {posts.map((post) => (
+      <li>
+        <a href={postPath(post)}>{post.data.title}</a>
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <p>{post.data.description}</p>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
+
+<style>
+  ul {
+    display: grid;
+    /* Without the 0, a long word would widen the column. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 0;
+    list-style: none;
+  }
+
+  time {
+    display: block;
+    color: dimgray;
+  }
+
+  p {
+    margin: 0;
+  }
+</style>

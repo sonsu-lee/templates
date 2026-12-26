@@ -1,0 +1,18 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  /* A long address would make the page wider than the screen of a phone. */
+  overflow-wrap: break-word;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A wide table scrolls on its own. A width set here would widen the box, not the columns. */
+table {
+  display: block;
+  overflow-x: auto;
+}

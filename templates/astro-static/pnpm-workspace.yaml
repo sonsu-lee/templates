@@ -1,0 +1,12 @@
+# Supply-chain settings: wait 3 days before using a release, and run no install scripts.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - '@sonsu-lee/*'
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+
+# Packages whose agent skills are linked into .agents/skills on install.
+permissions:
+  '@sonsu-lee/oxlint-config': { skills: true }
