@@ -1,20 +1,46 @@
 name: Publish
 
-# A release is a tag on main, such as v0.1.0. It has to match the version in Cargo.toml.
+# Merging a pull request that raises the version in Cargo.toml releases that version.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [Cargo.toml]
 
 permissions:
   contents: read
-  # Proves to npm which workflow this is. npm trusts it, so there is no token to store:
-  # https://docs.npmjs.com/trusted-publishers
-  id-token: write
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The next step compares the merge with the commit before it.
+          fetch-depth: 2
+
+      - name: Look for a new version
+        id: version
+        run: |
+          old=$(git show HEAD^:Cargo.toml | yq -p toml .package.version)
+          new=$(yq .package.version Cargo.toml)
+
+          if [ "$new" != "$old" ]; then
+            echo "new=$new" >> "$GITHUB_OUTPUT"
+          fi
+
   publish:
+    needs: version
+    if: needs.version.outputs.new
     # One Mac builds every binary. The Linux ones are static, so they need no other tools.
     runs-on: macos-latest
+    permissions:
+      contents: read
+      # Proves to npm which workflow this is. npm trusts it, so there is no token to store:
+      # https://docs.npmjs.com/trusted-publishers
+      id-token: write
     env:
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
@@ -22,13 +48,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The next step needs the commits between the tag and main.
-          fetch-depth: 0
-
-      - name: Check the tag
-        run: |
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-          test "$GITHUB_REF_NAME" = "v$(cargo pkgid | cut -d '#' -f 2 | cut -d '@' -f 2)"
 
       - name: Build
         run: |
@@ -45,9 +64,11 @@ jobs:
 
       - name: Pack
         working-directory: npm
+        env:
+          VERSION: ${{ needs.version.outputs.new }}
         run: |
           cp ../README.md ../LICENSE .
-          npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version
+          npm version "$VERSION" --no-git-tag-version
           npm pack
 
       - name: Try the package
@@ -55,3 +76,21 @@ jobs:
 
       - name: Publish
         run: npm publish ./npm/*.tgz
+
+  release:
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Create the tag and the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.version.outputs.new }}
+        run: |
+          description=$(gh api "repos/$GH_REPO/commits/$GITHUB_SHA/pulls" --jq '.[0].body')
+          notes=$(sed -n '/^## Release notes/,/^## /{/^## /!p;}' <<< "$description")
+
+          gh release create "$TAG" --target "$GITHUB_SHA" --notes "$notes"

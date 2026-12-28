@@ -79,8 +79,13 @@ Create a folder in `templates/`. Its name becomes a value of the `--template` op
 
 The CLI contains the templates, so a changed template reaches new projects only with a new version.
 
-1. Raise `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and push both to `main`.
-2. Push a tag with the same version, such as `git tag v0.2.0 && git push origin v0.2.0`. The `Publish` workflow builds the binaries and publishes `@sonsu-lee/templates` to npm. It needs no token, because the package names this workflow as its [trusted publisher](https://docs.npmjs.com/trusted-publishers).
+1. Raise `version` in `Cargo.toml` and run `cargo check` to update `Cargo.lock`.
+2. Open a pull request with both. Describe the changes for users in a `## Release notes` section. The text up to the next `##` heading becomes the GitHub Release.
+3. Merge it. The `Publish` workflow builds the binaries and publishes `@sonsu-lee/templates` to npm. Then it creates the tag and the GitHub Release.
+
+A version on npm cannot be replaced, so the pull request is the last place to check a release. When the workflow fails, run only the failed jobs again.
+
+The workflow needs no token, because the package names `publish.yml` as its [trusted publisher](https://docs.npmjs.com/trusted-publishers). Change that setting on npm before you rename the file or move the repository.
 
 ## License
 
