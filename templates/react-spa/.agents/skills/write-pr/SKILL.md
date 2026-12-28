@@ -11,7 +11,7 @@ Follow any `.github/pull_request_template.md` or repository PR policy before thi
 
 ## PR title
 
-- Use Conventional Commits matching `commitlint.config.js`: `<type>(<scope>): <subject>` or `<type>: <subject>`, at most 72 characters.
+- Use Conventional Commits: `<type>(<scope>): <subject>` or `<type>: <subject>`, at most 72 characters. Match `commitlint.config.js` if the repository has one.
 - Choose a type from `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `build`, `ci`, `style`, `revert`; append `!` before `:` only for breaking changes.
 - Use the narrowest public or domain scope that describes the change (for example, `fix(notes): ...`, `feat(auth): ...`) instead of raw internal filenames; supporting tests or small helpers do not widen the scope.
 - Inspect recent `git log` subjects on `main` for affected paths to match conventions; follow this guide and `commitlint` over inconsistent history.
@@ -32,6 +32,8 @@ Choose the body layout by change type:
 ### Example format (behavior changes only)
 
 Capture real outputs by running the affected command, test, or flow on both commits instead of writing them by hand, and explain the difference briefly afterward. For runtime bugs, make the input trigger the bug so the failing vs passing output or error is visible.
+
+Every behavior change needs observed before and after results. If the example cannot be made self-contained (for example, it needs a database or a login), give the local steps to reproduce it and the results you saw on both commits.
 
 ```markdown
 ### Example
