@@ -167,7 +167,7 @@
       "allowedVersions": "<6.1.0"
     },
     {
-      "description": "Has to match the version in @sonsu-lee/eslint-config, or typescript-eslint is installed twice. Tick it in the Dependency Dashboard when that version changes. Security fixes do not wait for the tick.",
+      "description": "Has to match the version in @sonsu-lee/eslint-config, or typescript-eslint is installed twice. Change it in the pull request that updates that package, not in one of its own. The approval holds back routine updates but not security fixes.",
       "matchPackageNames": ["@typescript-eslint/parser"],
       "dependencyDashboardApproval": true
     }
