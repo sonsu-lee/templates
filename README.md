@@ -47,7 +47,7 @@ The `AGENTS.md` of each template describes its folders, and `.agents/skills/` ha
 | `api-patterns`     | Routes, validation, sign-in and ownership, and logs                    | `next-ssr`, `react-spa` |
 | `db-patterns`      | Tables, queries, and migrations                                        | `next-ssr`, `react-spa` |
 | `content-patterns` | Posts and their fields                                                 | `astro-static`          |
-| `write-issue`      | Bug reports, feature requests, and chore issues                        | All                     |
+| `write-issue`      | Bug reports, feature requests, and task issues                         | All                     |
 | `write-pr`         | Scoped PR titles, before/after examples, and verification              | All                     |
 
 ## Change a template
