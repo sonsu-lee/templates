@@ -11,11 +11,8 @@ test('a new note shows up and is still there after a reload', async ({ page }) =
   const note = page.getByRole('listitem').filter({ hasText: title });
 
   await page.goto('/');
-  // The server of next-ssr sends the button before it reacts to a click.
-  await expect(async () => {
-    await page.getByRole('button', { name: 'New note' }).click({ timeout: 1000 });
-    await expect(editor).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'New note' }).click();
+  await expect(editor).toBeVisible();
 
   await editor.getByLabel('Title').fill(title);
   await editor.getByRole('button', { name: 'Save' }).click();
