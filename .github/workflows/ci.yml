@@ -83,6 +83,7 @@ jobs:
         working-directory: e2e
         run: |
           pnpm install --frozen-lockfile
+          pnpm exec playwright install --only-shell chromium
           pnpm exec playwright test
 
       - name: Look for the static pages

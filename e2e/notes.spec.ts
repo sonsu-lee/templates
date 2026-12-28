@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test.use({ baseURL: 'http://localhost:3000', channel: 'chrome' });
+test.use({ baseURL: 'http://localhost:3000' });
 
 test('a new note shows up and is still there after a reload', async ({ page }) => {
   const errors: Error[] = [];
   page.on('pageerror', (error) => errors.push(error));
 
-  const title = `Note ${Date.now()}`;
+  // The app refuses a title that it already has.
+  const title = `Note ${crypto.randomUUID()}`;
   const editor = page.getByRole('dialog', { name: 'New note' });
   const note = page.getByRole('listitem').filter({ hasText: title });
 
