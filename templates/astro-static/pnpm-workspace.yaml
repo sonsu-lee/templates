@@ -7,11 +7,9 @@ trustPolicy: no-downgrade
 blockExoticSubdeps: true
 strictDepBuilds: true
 
-# domutils has denial-of-service advisories that only 4.1.0 and later fix, but these two accept only
-# domutils 3. Remove a line when its package is gone: htmlparser2 9 comes from postcss-html, and
-# css-select 6 from svgo.
+# domutils has denial-of-service advisories that only 4.1.0 and later fix, but css-select 6 accepts
+# only domutils 3. Remove this when css-select 6, which comes from svgo, is gone.
 overrides:
-  htmlparser2@9>domutils: ^4.1.0
   css-select@6>domutils: ^4.1.0
 
 # Packages whose agent skills are linked into .agents/skills on install.
