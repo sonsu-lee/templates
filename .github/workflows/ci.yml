@@ -58,6 +58,15 @@ jobs:
         working-directory: .
         run: cargo run --locked -- create demo-app --template ${{ matrix.template }}
 
+      # Nothing else fails when the versions differ, and Renovate would merge the update.
+      - name: Look for a second typescript-eslint
+        if: matrix.template == 'astro-static'
+        run: |
+          if [ "$(grep -c "^  '@typescript-eslint/parser@[^(]*':$" pnpm-lock.yaml)" -ne 1 ]; then
+            echo "::error::Set @typescript-eslint/parser in package.json to the version that @sonsu-lee/eslint-config depends on."
+            exit 1
+          fi
+
       - name: Check
         run: pnpm check
 
