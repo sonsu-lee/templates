@@ -58,7 +58,6 @@ Calls only go down, from `http/` to `domain/` to `infra/`.
 - The linter rejects ternaries, a number or `string | undefined` used as a condition, and hooks such as `useState` and `useEffect`.
 - Add `.catch()`, not `void`, to a promise that you do not wait for.
 - Write commit messages as Conventional Commits and name branches `feat/<what-it-does>` or `bugfix/<what-it-does>`. The hooks and CI check both.
-- Use the `write-issue` skill when drafting an issue and the `write-pr` skill when writing a pull request title or description.
 - Finish with a passing `pnpm check`. After a change in `src/app/`, `pnpm build` must pass too.
 
 ## Writing
