@@ -22,6 +22,8 @@ The address, title, and description of the site are in `src/site.ts`. Change the
 
 `pnpm install` also sets up the Git hooks. A commit checks the format and the message ([Conventional Commits](https://www.conventionalcommits.org/)). A push checks the name of the branch, such as `feat/tag-pages`. The checks are in `.husky/`.
 
+To get pull requests for new versions, install the [Renovate app](https://github.com/apps/renovate) on the repository. The settings are in `renovate.json`. You merge the pull requests yourself.
+
 ## Write a post
 
 Add a Markdown file to `src/content/posts/`. The file name becomes the address, so `first-post.md` opens at `/posts/first-post/`. Put the title, the description, and the date at the top of the file. The build fails when one of them is missing or empty.

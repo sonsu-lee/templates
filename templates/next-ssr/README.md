@@ -26,6 +26,8 @@ When `pnpm db:up` says that the port is already allocated, run `pnpm db:down` in
 
 `pnpm install` also sets up the Git hooks. A commit checks the format and the message ([Conventional Commits](https://www.conventionalcommits.org/)). A push checks the name of the branch, such as `feat/note-search`. The checks are in `.husky/`.
 
+To get pull requests for new versions, install the [Renovate app](https://github.com/apps/renovate) on the repository. The settings are in `renovate.json`. You merge the pull requests yourself.
+
 ## Deploy
 
 The app runs as a Node.js server. It needs the environment variable `DATABASE_URL` and does not start without it. `PORT` sets the port, which is 3000 by default.
