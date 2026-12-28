@@ -72,7 +72,7 @@ pnpm check
 
 Add one when the kind of project or the place where it runs differs from the existing templates, and you are about to set it up for the second time. When only a library differs, change it in the new project instead.
 
-Create a folder in `templates/`. Its name becomes a value of the `--template` option. Name it `<main technology>-<how the screens are drawn>`. Then the name alone tells what you get, and another kind of project with the same technology does not clash with it. Copy the shared files from an existing template. In `.github/workflows/ci.yml`, add the name to `matrix` and adjust the steps that depend on the template.
+Create a folder in `templates/`. Its name becomes a value of the `--template` option. Name it `<main technology>-<how the screens are drawn>`. Then the name alone tells what you get, and another kind of project with the same technology does not clash with it. Copy the shared files from an existing template. In `.github/workflows/`, add the name to `matrix` in `ci.yml` and `audit.yml`, and adjust the steps in `ci.yml` that depend on the template.
 
 `DEFAULT` in `src/template.rs` is the template you get when you name none. Set it to the one you use most.
 

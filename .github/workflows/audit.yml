@@ -1,0 +1,39 @@
+name: Dependency Audit
+
+# A new project starts with the lockfile of its template. A new advisory can appear without a change
+# here, so this also runs every day. The `main` ruleset does not require it: with the path filter, a
+# required check would stay pending on every pull request that leaves the lockfiles alone.
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - templates/*/pnpm-lock.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: audit (${{ matrix.template }})
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [next-ssr, react-spa, astro-static]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          version: 12.30.1
+          install: false
+
+      # Reads pnpm-lock.yaml, so nothing has to be installed.
+      - name: Audit dependencies
+        working-directory: templates/${{ matrix.template }}
+        run: pnpm audit --audit-level=high
