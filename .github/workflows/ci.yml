@@ -78,6 +78,14 @@ jobs:
           # Browsers send a DELETE without its length, which a middleware must cope with.
           test "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE http://localhost:3000/api/missing)" = 404
 
+      - name: Use it in a browser
+        if: matrix.template != 'astro-static'
+        working-directory: e2e
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --only-shell chromium
+          pnpm exec playwright test
+
       - name: Look for the static pages
         if: matrix.template == 'astro-static'
         run: ls dist/index.html dist/404.html dist/posts/first-post/index.html dist/rss.xml dist/sitemap-index.xml
