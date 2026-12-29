@@ -64,7 +64,8 @@ fn create(destination: &Path, template: &str, no_install: bool) -> Result<String
         next_steps(destination, no_install, has_database).join("\n  ")
     );
     if has_database && !project::is_installed("docker") {
-        message.push_str("\n\n`pnpm db:up` needs Docker, which is not installed. Install it from https://docs.docker.com/get-docker/");
+        // An app can start the server with a short `PATH`, so Docker may be installed after all.
+        message.push_str("\n\n`pnpm db:up` needs Docker, which was not found. If it is not installed, get it from https://docs.docker.com/get-docker/");
     }
     Ok(message)
 }
