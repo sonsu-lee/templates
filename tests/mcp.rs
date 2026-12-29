@@ -1,9 +1,11 @@
 //! Talks to `templates mcp` the way an AI app does.
 
-use std::fs;
+use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, Lines, Write};
+use std::os::unix::fs::symlink;
 use std::path::Path;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::{env, fs};
 
 use serde_json::{Value, json};
 
@@ -15,9 +17,14 @@ struct App {
 
 impl App {
     fn connect(home: &Path) -> Self {
+        Self::connect_with_path(home, &env::var_os("PATH").unwrap())
+    }
+
+    fn connect_with_path(home: &Path, path: &OsStr) -> Self {
         let mut server = Command::new(env!("CARGO_BIN_EXE_templates"))
             .arg("mcp")
             .env("HOME", home)
+            .env("PATH", path)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -100,6 +107,19 @@ fn an_app_chooses_a_template_and_creates_a_project() {
     let package = fs::read_to_string(project.join("package.json")).unwrap();
     assert!(package.contains(r#""name": "my-blog""#), "{package}");
     assert!(project.join(".git").is_dir());
+
+    app.close();
+}
+
+#[test]
+fn the_output_of_git_does_not_reach_the_app() {
+    let dir = tempfile::tempdir().unwrap();
+    let git = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/tools/prints");
+    symlink(git, dir.path().join("git")).unwrap();
+    let mut app = App::connect_with_path(dir.path(), dir.path().as_os_str());
+
+    let (message, is_error) = app.create(&dir.path().join("shop"), "astro-static");
+    assert!(!is_error, "{message}");
 
     app.close();
 }

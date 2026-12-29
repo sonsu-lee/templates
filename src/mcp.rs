@@ -53,8 +53,7 @@ impl Server {
         if !template::names().contains(&template.as_str()) {
             return Err(format!("there is no template `{template}`"));
         }
-        // `pnpm install` can take longer than an app waits, and it writes to stdout, which carries
-        // the messages to the app.
+        // `pnpm install` can take longer than an app waits.
         let no_install = true;
         crate::create(&destination, &template, no_install).map_err(|error| format!("{error:#}"))
     }
