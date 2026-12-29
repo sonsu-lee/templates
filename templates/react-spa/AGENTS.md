@@ -60,6 +60,7 @@ Calls only go down, from `http/` to `domain/` to `infra/`.
 - The linter rejects ternaries, a number or `string | undefined` used as a condition, and hooks such as `useState` and `useEffect`.
 - Add `.catch()`, not `void`, to a promise that you do not wait for.
 - Write commit messages as Conventional Commits and name branches `feat/<what-it-does>` or `bugfix/<what-it-does>`. The hooks and CI check both.
+- When the same mistake happens a second time, suggest a test or a lint rule that catches it. When neither can, suggest a rule for the matching skill, or for this file if it applies everywhere.
 - Finish with a passing `pnpm check`.
 
 ## Writing

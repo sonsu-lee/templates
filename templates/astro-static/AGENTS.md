@@ -35,6 +35,7 @@ The skills are in `.agents/skills/<name>/SKILL.md`. Before you change a file, re
 - In `.ts` files, the linter rejects ternaries and a number or `string | undefined` used as a condition.
 - Stop the server of `pnpm dev` with `pnpm exec astro dev stop`, and that of `pnpm preview` with `pnpm exec astro preview stop`. When a coding agent starts one, it keeps running in the background.
 - Write commit messages as Conventional Commits and name branches `feat/<what-it-does>` or `bugfix/<what-it-does>`. The hooks and CI check both.
+- When the same mistake happens a second time, suggest a test or a lint rule that catches it. When neither can, suggest a rule for the matching skill, or for this file if it applies everywhere.
 - Finish with a passing `pnpm check`.
 
 ## Writing
