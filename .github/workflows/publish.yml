@@ -49,7 +49,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.new }}
         run: |
           description=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].body')
-          notes=$(sed -n '/^## Release notes/,/^## /{/^## /!p;}' <<< "$description")
+          notes=$(tr -d '\r' <<< "$description" | sed -n '/^## Release notes/,/^## /{/^## /!p;}')
 
           if [ -z "$notes" ]; then
             echo "::error::Add a '## Release notes' section to the pull request, then run the failed jobs again."
