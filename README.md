@@ -24,6 +24,23 @@ On Linux, the pnpm from Homebrew needs glibc 2.39 or later, which Ubuntu has sin
 
 The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. When Git or pnpm is missing, it stops before it creates the folder. Run the commands it prints, and the app starts.
 
+### From an AI app
+
+An app that supports [MCP](https://modelcontextprotocol.io) can choose the template and create the project. Ask it for "a blog in ~/dev" or "an internal tool with a login". Add this server to the app. The format of the settings can differ between apps.
+
+```json
+{
+  "mcpServers": {
+    "templates": {
+      "command": "pnpm",
+      "args": ["dlx", "@sonsu-lee/templates", "mcp"]
+    }
+  }
+}
+```
+
+The server does not run `pnpm install`, because an app can stop waiting before it finishes. The app gets it back with the other commands that start the project.
+
 ## Templates
 
 | Template                                   | Good for                                                                | Where the screens are drawn      | In production      | Database                                |
