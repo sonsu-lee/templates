@@ -9,7 +9,7 @@ Install the CLI with [Homebrew](https://brew.sh) on macOS or Linux:
 ```sh
 brew install sonsu-lee/tap/templates
 templates list                                  # describes the templates
-templates create my-app                         # uses next-ssr when you name no template
+templates create my-app                         # uses the default template
 templates create my-app --template react-spa    # uses another template
 ```
 
