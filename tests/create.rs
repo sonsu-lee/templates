@@ -1,0 +1,98 @@
+//! Runs the CLI with only some of the tools installed.
+
+use std::fs;
+use std::os::unix::fs::symlink;
+use std::path::Path;
+use std::process::{Command, Output};
+
+use tempfile::TempDir;
+
+/// An empty folder to work in. Its `bin/` is the whole `PATH` of the CLI.
+fn workspace(tools: &[&str]) -> TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    fs::create_dir(dir.path().join("bin")).unwrap();
+    for tool in tools {
+        add_tool(dir.path(), tool, "works");
+    }
+    dir
+}
+
+/// Adds `tool` as a link to a script in `tests/tools/`.
+fn add_tool(workspace: &Path, tool: &str, script: &str) {
+    let scripts = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/tools");
+    symlink(scripts.join(script), workspace.join("bin").join(tool)).unwrap();
+}
+
+fn create(workspace: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_templates"))
+        .args(["create", "shop"])
+        .args(args)
+        .current_dir(workspace)
+        .env("PATH", workspace.join("bin"))
+        .output()
+        .unwrap()
+}
+
+fn assert_stopped(workspace: &Path, output: &Output, message: &str) {
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success());
+    assert!(stderr.contains(message), "{stderr}");
+    assert!(!workspace.join("shop").exists());
+}
+
+#[test]
+fn the_same_command_works_once_pnpm_is_installed() {
+    let dir = workspace(&["git"]);
+
+    let output = create(dir.path(), &[]);
+    assert_stopped(dir.path(), &output, "pnpm is not installed");
+
+    add_tool(dir.path(), "pnpm", "works");
+    assert!(create(dir.path(), &[]).status.success());
+    assert!(dir.path().join("shop/package.json").exists());
+}
+
+#[test]
+fn a_missing_git_stops_the_command() {
+    let dir = workspace(&["pnpm"]);
+
+    let output = create(dir.path(), &["--no-install"]);
+    assert_stopped(dir.path(), &output, "Git is not installed");
+}
+
+#[test]
+fn the_git_placeholder_of_macos_does_not_count_as_git() {
+    let dir = workspace(&["pnpm"]);
+    add_tool(dir.path(), "git", "fails");
+
+    let output = create(dir.path(), &[]);
+    assert_stopped(dir.path(), &output, "Git is not installed");
+}
+
+#[test]
+fn pnpm_is_not_needed_without_the_install() {
+    let dir = workspace(&["git"]);
+
+    assert!(create(dir.path(), &["--no-install"]).status.success());
+}
+
+#[test]
+fn only_a_project_with_a_database_asks_for_docker() {
+    for (template, tools, asks) in [
+        ("next-ssr", &["git", "pnpm"][..], true),
+        ("next-ssr", &["git", "pnpm", "docker"], false),
+        ("astro-static", &["git", "pnpm"], false),
+    ] {
+        let dir = workspace(tools);
+
+        let output = create(dir.path(), &["--template", template]);
+
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(output.status.success());
+        assert_eq!(
+            stdout.contains("`pnpm db:up` needs Docker"),
+            asks,
+            "{template} with {tools:?}: {stdout}"
+        );
+    }
+}

@@ -39,6 +39,7 @@ fn main() -> Result<()> {
     } = Cli::parse().command;
 
     let name = project::name(&destination)?;
+    project::check_tools(!no_install)?;
     let files = template::files(&template, &name);
     project::write(&destination, &files)?;
     project::prepare(&destination, !no_install)?;
@@ -48,6 +49,11 @@ fn main() -> Result<()> {
     println!("\nCreated {} from {template}.\n", destination.display());
     for step in next_steps(&destination, no_install, has_database) {
         println!("  {step}");
+    }
+    if has_database && !project::is_on_path("docker") {
+        println!(
+            "\n`pnpm db:up` needs Docker, which is not installed. Install it from https://docs.docker.com/get-docker/"
+        );
     }
     Ok(())
 }

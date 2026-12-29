@@ -1,8 +1,8 @@
 //! Writes a project to disk and makes it ready to run.
 
-use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::{env, fs};
 
 use anyhow::{Context, Result, bail};
 
@@ -24,6 +24,32 @@ pub fn name(destination: &Path) -> Result<String> {
         );
     }
     Ok(name.to_owned())
+}
+
+/// Fails when a tool that `prepare` runs is missing.
+pub fn check_tools(install: bool) -> Result<()> {
+    // macOS has a `git` that only asks to install the real one, so finding it is not enough.
+    let has_git = Command::new("git")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !has_git {
+        bail!(
+            "Git is not installed. Install it from https://git-scm.com/downloads, then run this command again"
+        );
+    }
+    // `pnpm --version` fails in a folder that uses another package manager, so pnpm is not run here.
+    if install && !is_on_path("pnpm") {
+        bail!(
+            "pnpm is not installed. Install it from https://pnpm.io/installation, then run this command again"
+        );
+    }
+    Ok(())
+}
+
+pub fn is_on_path(program: &str) -> bool {
+    env::var_os("PATH")
+        .is_some_and(|path| env::split_paths(&path).any(|dir| dir.join(program).is_file()))
 }
 
 /// Creates `destination` with the files. An existing folder is never touched, and a failed write

@@ -11,7 +11,7 @@ pnpm dlx @sonsu-lee/templates create my-app                         # uses next-
 pnpm dlx @sonsu-lee/templates create my-app --template react-spa    # uses another template
 ```
 
-The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. Run the commands it prints, and the app starts.
+The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. When Git or pnpm is missing, it stops before it creates the folder. Run the commands it prints, and the app starts.
 
 ## Templates
 
