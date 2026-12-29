@@ -2,7 +2,7 @@
 
 use std::path::Path;
 use std::process::Command;
-use std::{env, fs};
+use std::{env, fs, io};
 
 use anyhow::{Context, Result, bail};
 
@@ -99,6 +99,8 @@ fn run(directory: &Path, program: &str, args: &[&str]) -> Result<()> {
     let status = Command::new(program)
         .args(args)
         .current_dir(directory)
+        // In `templates mcp`, stdout carries only the messages to the app.
+        .stdout(io::stderr())
         .status()
         .with_context(failure)?;
     if !status.success() {

@@ -1,6 +1,7 @@
 //! `templates create <folder>` copies a project from `templates/` and makes it ready to run.
-//! `templates list` helps to choose one.
+//! `templates list` helps to choose one. `templates mcp` offers both to AI apps.
 
+mod mcp;
 mod project;
 mod template;
 
@@ -32,6 +33,8 @@ enum Command {
     },
     /// Describe the templates to choose from
     List,
+    /// Start an MCP server over stdio, for AI apps
+    Mcp,
 }
 
 fn main() -> Result<()> {
@@ -40,37 +43,37 @@ fn main() -> Result<()> {
             destination,
             template,
             no_install,
-        } => create(&destination, &template, no_install),
-        Command::List => {
-            println!("{}", template::list());
-            Ok(())
-        }
+        } => println!("\n{}", create(&destination, &template, no_install)?),
+        Command::List => println!("{}", template::list()),
+        Command::Mcp => mcp::serve()?,
     }
+    Ok(())
 }
 
-fn create(destination: &Path, template: &str, no_install: bool) -> Result<()> {
+/// Creates a project and returns the message that says how to start it.
+fn create(destination: &Path, template: &str, no_install: bool) -> Result<String> {
     let name = project::name(destination)?;
     project::check_tools(!no_install)?;
     project::write(destination, &template::files(template, &name))?;
     project::prepare(destination, !no_install)?;
 
     let has_database = template::has_database(template);
-    let lacks_docker = has_database && !project::is_installed("docker");
-
-    println!("\nCreated {} from {template}.\n", destination.display());
-    for step in next_steps(destination, no_install, has_database) {
-        println!("  {step}");
+    let mut message = format!(
+        "Created {} from {template}.\n\n  {}",
+        destination.display(),
+        next_steps(destination, no_install, has_database).join("\n  ")
+    );
+    if has_database && !project::is_installed("docker") {
+        // An app can start the server with a short `PATH`, so Docker may be installed after all.
+        message.push_str("\n\n`pnpm db:up` needs Docker, which was not found. If it is not installed, get it from https://docs.docker.com/get-docker/");
     }
-    if lacks_docker {
-        println!(
-            "\n`pnpm db:up` needs Docker, which is not installed. Install it from https://docs.docker.com/get-docker/"
-        );
-    }
-    Ok(())
+    Ok(message)
 }
 
 fn next_steps(destination: &Path, no_install: bool, has_database: bool) -> Vec<String> {
-    let mut steps = vec![format!("cd {}", destination.display())];
+    let folder = destination.to_string_lossy();
+    let folder = shlex::try_quote(&folder).expect("a path has no NUL");
+    let mut steps = vec![format!("cd {folder}")];
     if no_install {
         steps.push("pnpm install".into());
     }
