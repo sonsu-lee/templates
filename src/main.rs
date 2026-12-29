@@ -84,4 +84,21 @@ mod tests {
         assert_eq!(template, template::DEFAULT);
         assert!(template::names().contains(&template.as_str()));
     }
+
+    #[test]
+    fn the_next_steps_include_only_what_is_left_to_do() {
+        let shop = Path::new("shop");
+
+        assert_eq!(next_steps(shop, false, false), ["cd shop", "pnpm dev"]);
+        assert_eq!(
+            next_steps(shop, true, true),
+            [
+                "cd shop",
+                "pnpm install",
+                "pnpm db:up",
+                "pnpm db:migrate",
+                "pnpm dev"
+            ]
+        );
+    }
 }

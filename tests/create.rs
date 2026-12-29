@@ -17,7 +17,8 @@ fn workspace(tools: &[&str]) -> TempDir {
     dir
 }
 
-/// Adds `tool` as a link to a script in `tests/tools/`.
+/// Adds `tool` as a link to a script in `tests/tools/`. `works` adds each call to the file `calls` in
+/// the folder where it runs.
 fn add_tool(workspace: &Path, tool: &str, script: &str) {
     let scripts = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/tools");
     symlink(scripts.join(script), workspace.join("bin").join(tool)).unwrap();
@@ -45,7 +46,11 @@ fn the_same_command_works_once_pnpm_is_installed() {
     let dir = workspace(&["git"]);
 
     let output = create(dir.path(), &[]);
-    assert_stopped(dir.path(), &output, "pnpm is not installed");
+    assert_stopped(
+        dir.path(),
+        &output,
+        "pnpm is not installed. Install it from https://pnpm.io/installation",
+    );
 
     add_tool(dir.path(), "pnpm", "works");
     assert!(create(dir.path(), &[]).status.success());
@@ -57,7 +62,11 @@ fn a_missing_git_stops_the_command() {
     let dir = workspace(&["pnpm"]);
 
     let output = create(dir.path(), &["--no-install"]);
-    assert_stopped(dir.path(), &output, "git is not installed");
+    assert_stopped(
+        dir.path(),
+        &output,
+        "git is not installed. Install it from https://git-scm.com/downloads",
+    );
 }
 
 #[test]
@@ -67,6 +76,34 @@ fn the_git_placeholder_of_macos_does_not_count_as_git() {
 
     let output = create(dir.path(), &[]);
     assert_stopped(dir.path(), &output, "git is not installed");
+}
+
+#[test]
+fn the_setup_runs_in_the_new_folder() {
+    let dir = workspace(&["git", "pnpm"]);
+
+    assert!(create(dir.path(), &[]).status.success());
+
+    let calls = fs::read_to_string(dir.path().join("shop/calls")).unwrap();
+    assert_eq!(
+        calls,
+        "git init --quiet --initial-branch=main\npnpm install --frozen-lockfile\n"
+    );
+}
+
+#[test]
+fn a_failed_install_is_reported() {
+    let dir = workspace(&["git"]);
+    add_tool(dir.path(), "pnpm", "fails");
+
+    let output = create(dir.path(), &[]);
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success());
+    assert!(
+        stderr.contains("shop was created, but `pnpm install --frozen-lockfile` failed there"),
+        "{stderr}"
+    );
 }
 
 #[test]
