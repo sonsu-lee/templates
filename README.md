@@ -32,12 +32,14 @@ An app that supports [MCP](https://modelcontextprotocol.io) can choose the templ
 {
   "mcpServers": {
     "templates": {
-      "command": "pnpm",
-      "args": ["dlx", "@sonsu-lee/templates", "mcp"]
+      "command": "templates",
+      "args": ["mcp"]
     }
   }
 }
 ```
+
+If the app does not find `templates`, use the path that `which templates` prints.
 
 The server does not run `pnpm install`, because an app can stop waiting before it finishes. The app gets it back with the other commands that start the project.
 
