@@ -21,7 +21,7 @@ There are two other ways to get the CLI. Both need Git.
 
 On Linux, the pnpm from Homebrew needs glibc 2.39 or later, which Ubuntu has since 24.04. A minimal system may also lack `libatomic1`, which Node.js needs to start. Install it with the package manager of the system.
 
-The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. Run the commands it prints, and the app starts.
+The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. When Git or pnpm is missing, it stops before it creates the folder. Run the commands it prints, and the app starts.
 
 ## Templates
 

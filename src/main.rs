@@ -39,15 +39,23 @@ fn main() -> Result<()> {
     } = Cli::parse().command;
 
     let name = project::name(&destination)?;
+    project::check_tools(!no_install)?;
     let files = template::files(&template, &name);
     project::write(&destination, &files)?;
     project::prepare(&destination, !no_install)?;
 
     // Only a template with a database has this file.
     let has_database = files.iter().any(|(path, _)| *path == "docker-compose.yml");
+    let lacks_docker = has_database && !project::is_installed("docker");
+
     println!("\nCreated {} from {template}.\n", destination.display());
     for step in next_steps(&destination, no_install, has_database) {
         println!("  {step}");
+    }
+    if lacks_docker {
+        println!(
+            "\n`pnpm db:up` needs Docker, which is not installed. Install it from https://docs.docker.com/get-docker/"
+        );
     }
     Ok(())
 }
@@ -75,5 +83,22 @@ mod tests {
         let Command::Create { template, .. } = cli.command;
         assert_eq!(template, template::DEFAULT);
         assert!(template::names().contains(&template.as_str()));
+    }
+
+    #[test]
+    fn the_next_steps_include_only_what_is_left_to_do() {
+        let shop = Path::new("shop");
+
+        assert_eq!(next_steps(shop, false, false), ["cd shop", "pnpm dev"]);
+        assert_eq!(
+            next_steps(shop, true, true),
+            [
+                "cd shop",
+                "pnpm install",
+                "pnpm db:up",
+                "pnpm db:migrate",
+                "pnpm dev"
+            ]
+        );
     }
 }
