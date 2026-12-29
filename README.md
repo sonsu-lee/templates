@@ -4,12 +4,22 @@ Templates for new projects, and the CLI that copies them.
 
 ## Create a project
 
-You need macOS or Linux, Git, Node.js 22 or later, and pnpm 12. `next-ssr` and `react-spa` also need Docker to run the database for development.
+Install the CLI with [Homebrew](https://brew.sh) on macOS or Linux:
 
 ```sh
-pnpm dlx @sonsu-lee/templates create my-app                         # uses next-ssr when you name no template
-pnpm dlx @sonsu-lee/templates create my-app --template react-spa    # uses another template
+brew install sonsu-lee/tap/templates
+templates create my-app                         # uses next-ssr when you name no template
+templates create my-app --template react-spa    # uses another template
 ```
+
+This also installs pnpm, which downloads the version of Node.js that the project needs. `next-ssr` and `react-spa` also need Docker to run the database for development.
+
+There are two other ways to get the CLI. Both need Git.
+
+- With [mise](https://mise.jdx.dev), run `mise use --global github:sonsu-lee/templates pnpm`.
+- With Node.js 22 or later and pnpm 12, run `pnpm dlx @sonsu-lee/templates create my-app`. This installs nothing.
+
+On Linux, the pnpm from Homebrew needs glibc 2.39 or later, which Ubuntu has since 24.04. A minimal system may also lack `libatomic1`, which Node.js needs to start. Install it with the package manager of the system.
 
 The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. Run the commands it prints, and the app starts.
 
@@ -82,7 +92,8 @@ The CLI contains the templates, so a changed template reaches new projects only 
 1. Raise `version` in `Cargo.toml` and run `cargo check` to update `Cargo.lock`.
 2. Open a pull request with both. Describe the changes for users in a `## Release notes` section. The text up to the next `##` heading becomes the GitHub Release.
 3. Merge it. The `Main` workflow (`publish.yml`) runs the checks and builds the package, then waits for approval.
-4. Open the run in GitHub Actions. Its summary has the version and the release notes, and the `package` artifact is the file that will be published. Then approve the `npm` deployment. The workflow publishes `@sonsu-lee/templates` to npm and creates the tag and the GitHub Release.
+4. Open the run in GitHub Actions. Its summary has the version and the release notes, and the `package` artifact is the file that will be published. Then approve the `npm` deployment. The workflow publishes `@sonsu-lee/templates` to npm and creates the tag and the GitHub Release, which has the same binaries.
+5. Renovate updates the formula in [`homebrew-tap`](https://github.com/sonsu-lee/homebrew-tap) to the new version on npm. It merges the pull request once the formula installs on macOS and Linux.
 
 A version on npm cannot be replaced, so check the release before you approve it. When the workflow fails, run only the failed jobs again.
 
