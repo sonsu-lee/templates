@@ -8,11 +8,12 @@ Install the CLI with [Homebrew](https://brew.sh) on macOS or Linux:
 
 ```sh
 brew install sonsu-lee/tap/templates
+templates list                                  # describes the templates
 templates create my-app                         # uses next-ssr when you name no template
 templates create my-app --template react-spa    # uses another template
 ```
 
-This also installs pnpm, which downloads the version of Node.js that the project needs. `next-ssr` and `react-spa` also need Docker to run the database for development.
+This also installs pnpm, which downloads the version of Node.js that the project needs. A template with a database also needs Docker for development.
 
 There are two other ways to get the CLI. Both need Git.
 
@@ -25,11 +26,11 @@ The name of the folder becomes the name of the project. The CLI copies the files
 
 ## Templates
 
-| Template                                 | Good for                                                                | Where the screens are drawn      | In production      |
-| ---------------------------------------- | ----------------------------------------------------------------------- | -------------------------------- | ------------------ |
-| [`next-ssr`](templates/next-ssr)         | Web apps where search engines or the first screen matter                | On the server, for every request | One Next.js server |
-| [`react-spa`](templates/react-spa)       | Web apps that people use after they sign in, such as tools              | In the browser                   | One Hono server    |
-| [`astro-static`](templates/astro-static) | Sites that people read, such as blogs, landing pages, and documentation | During the build                 | Static files       |
+| Template                                   | Good for                                                                | Where the screens are drawn      | In production      | Database                                |
+| ------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------- | ------------------ | --------------------------------------- |
+| [`next-ssr`](templates/next-ssr) (default) | Web apps where search engines or the first screen matter                | On the server, for every request | One Next.js server | PostgreSQL, with Docker for development |
+| [`react-spa`](templates/react-spa)         | Web apps that people use after they sign in, such as internal tools     | In the browser                   | One Hono server    | PostgreSQL, with Docker for development |
+| [`astro-static`](templates/astro-static)   | Sites that people read, such as blogs, landing pages, and documentation | During the build                 | Static files       | None, and no Docker                     |
 
 `next-ssr` and `react-spa` differ in routing and in how the server runs. The rest is almost the same code.
 
@@ -81,7 +82,7 @@ pnpm check
 
 Add one when the kind of project or the place where it runs differs from the existing templates, and you are about to set it up for the second time. When only a library differs, change it in the new project instead.
 
-Create a folder in `templates/`. Its name becomes a value of the `--template` option. Name it `<main technology>-<how the screens are drawn>`. Then the name alone tells what you get, and another kind of project with the same technology does not clash with it. Copy the shared files from an existing template. In `.github/workflows/`, add the name to `matrix` in `ci.yml` and `audit.yml`, and adjust the steps in `ci.yml` that depend on the template.
+Create a folder in `templates/`. Its name becomes a value of the `--template` option. Name it `<main technology>-<how the screens are drawn>`. Then the name alone tells what you get, and another kind of project with the same technology does not clash with it. Copy the shared files from an existing template. Describe the template in `TEMPLATES` in `src/template.rs` and in the table above. `cargo test` fails when a template has no description or the two differ. In `.github/workflows/`, add the name to `matrix` in `ci.yml` and `audit.yml`, and adjust the steps in `ci.yml` that depend on the template.
 
 `DEFAULT` in `src/template.rs` is the template you get when you name none. Set it to the one you use most.
 

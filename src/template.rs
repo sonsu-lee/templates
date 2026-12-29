@@ -2,17 +2,86 @@
 
 include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
+/// What you need to know to choose a template. The table in `README.md` says the same.
+struct Template {
+    /// The folder in `templates/`.
+    name: &'static str,
+    good_for: &'static str,
+    /// Where the screens are drawn.
+    screens: &'static str,
+    /// What runs in production.
+    production: &'static str,
+}
+
+const TEMPLATES: &[Template] = &[
+    Template {
+        name: "next-ssr",
+        good_for: "Web apps where search engines or the first screen matter",
+        screens: "On the server, for every request",
+        production: "One Next.js server",
+    },
+    Template {
+        name: "react-spa",
+        good_for: "Web apps that people use after they sign in, such as internal tools",
+        screens: "In the browser",
+        production: "One Hono server",
+    },
+    Template {
+        name: "astro-static",
+        good_for: "Sites that people read, such as blogs, landing pages, and documentation",
+        screens: "During the build",
+        production: "Static files",
+    },
+];
+
 /// The template to use when none is chosen: the setup used most often.
 pub const DEFAULT: &str = "next-ssr";
 
 /// The project name used in the templates.
 const PLACEHOLDER: &str = "my-app";
 
-/// The names to choose from: the folders in `templates/`.
+/// The names to choose from.
 pub fn names() -> Vec<&'static str> {
-    let mut names: Vec<_> = FILES.iter().map(|(template, ..)| *template).collect();
-    names.dedup();
-    names
+    TEMPLATES.iter().map(|template| template.name).collect()
+}
+
+/// Describes every template, for people and coding agents that have to choose one.
+pub fn list() -> String {
+    let descriptions: Vec<_> = TEMPLATES.iter().map(describe).collect();
+    descriptions.join("\n\n")
+}
+
+fn describe(template: &Template) -> String {
+    let Template {
+        name,
+        good_for,
+        screens,
+        production,
+    } = template;
+    let mark = if *name == DEFAULT { " (default)" } else { "" };
+    let database = database(name);
+    format!(
+        "{name}{mark}
+  Good for:       {good_for}
+  Screens drawn:  {screens}
+  In production:  {production}
+  Database:       {database}"
+    )
+}
+
+/// Only a template with a database has a `docker-compose.yml`, which runs it during development.
+pub fn has_database(template: &str) -> bool {
+    FILES
+        .iter()
+        .any(|(owner, path, _)| *owner == template && *path == "docker-compose.yml")
+}
+
+fn database(template: &str) -> &'static str {
+    if has_database(template) {
+        "PostgreSQL, with Docker for development"
+    } else {
+        "None, and no Docker"
+    }
 }
 
 /// The files of a template for a project: the path relative to its root, and the content.
@@ -31,6 +100,7 @@ pub fn files(template: &str, project_name: &str) -> Vec<(&'static str, Vec<u8>)>
 #[cfg(test)]
 mod tests {
     use std::collections::{BTreeMap, BTreeSet};
+    use std::iter;
 
     use super::*;
 
@@ -55,6 +125,45 @@ mod tests {
         "src/server/oxlint.config.ts",
         "tsconfig.json",
     ];
+
+    #[test]
+    fn every_template_is_described() {
+        let folders: BTreeSet<_> = FILES.iter().map(|(template, ..)| *template).collect();
+        let described: BTreeSet<_> = names().into_iter().collect();
+        assert_eq!(
+            described, folders,
+            "TEMPLATES must describe exactly the folders in templates/"
+        );
+    }
+
+    #[test]
+    fn the_readme_describes_the_templates_like_the_cli() {
+        let rows: Vec<Vec<_>> = include_str!("../README.md")
+            .lines()
+            .filter(|line| line.contains("](templates/"))
+            .map(|line| line.trim_matches('|').split('|').map(str::trim).collect())
+            .collect();
+
+        let list = list();
+        let expected: Vec<Vec<_>> = list
+            .split("\n\n")
+            .map(|description| {
+                let (title, fields) = description.split_once('\n').unwrap();
+                let name = title.trim_end_matches(" (default)");
+                let link = format!("[`{name}`](templates/{name})");
+                let values = fields
+                    .lines()
+                    .map(|field| field.split_once(':').unwrap().1.trim().to_owned());
+                iter::once(title.replace(name, &link))
+                    .chain(values)
+                    .collect()
+            })
+            .collect();
+        assert_eq!(
+            rows, expected,
+            "the table in README.md differs from `templates list`"
+        );
+    }
 
     #[test]
     fn files_at_the_same_path_are_the_same_in_every_template() {
