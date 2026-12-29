@@ -1,19 +1,28 @@
-name: Publish
+name: Main
 
-# Merging a pull request that raises the version in Cargo.toml releases that version.
+# Every push to main is checked here. One that raises the version in Cargo.toml also releases that
+# version, once the checks pass and a maintainer approves it.
+#
+# The file is not named after the workflow, because npm accepts packages only from `publish.yml`.
 on:
   push:
     branches: [main]
-    paths: [Cargo.toml]
 
 permissions:
   contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       new: ${{ steps.version.outputs.new }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,16 +40,31 @@ jobs:
             echo "new=$new" >> "$GITHUB_OUTPUT"
           fi
 
-  publish:
+      # The run summary shows them to the maintainer who approves the release.
+      - name: Read the release notes
+        id: notes
+        if: steps.version.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.new }}
+        run: |
+          description=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].body')
+          notes=$(sed -n '/^## Release notes/,/^## /{/^## /!p;}' <<< "$description")
+
+          if [ -z "$notes" ]; then
+            echo "::error::Add a '## Release notes' section to the pull request, then run the failed jobs again."
+            exit 1
+          fi
+
+          # An output is a single line, so the notes become a JSON string.
+          echo "notes=$(jq -Rs . <<< "$notes")" >> "$GITHUB_OUTPUT"
+          printf '# v%s\n%s\n' "$VERSION" "$notes" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
     needs: version
     if: needs.version.outputs.new
     # One Mac builds every binary. The Linux ones are static, so they need no other tools.
     runs-on: macos-latest
-    permissions:
-      contents: read
-      # Proves to npm which workflow this is. npm trusts it, so there is no token to store:
-      # https://docs.npmjs.com/trusted-publishers
-      id-token: write
     env:
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
@@ -74,23 +98,40 @@ jobs:
       - name: Try the package
         run: npm exec --yes --package ./npm/*.tgz -- templates create demo-app --no-install
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: npm/*.tgz
+
+  # Skipped together with `build` when there is nothing to release.
+  publish:
+    needs: [checks, build]
+    runs-on: ubuntu-latest
+    # Waits for the approval that this environment requires. Without the environment, GitHub creates
+    # one that requires none.
+    environment: npm
+    permissions:
+      # Proves to npm which workflow this is. npm trusts it, so there is no token to store:
+      # https://docs.npmjs.com/trusted-publishers
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+
       - name: Publish
-        run: npm publish ./npm/*.tgz
+        run: npm publish ./*.tgz
 
   release:
     needs: [version, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: read
     steps:
       - name: Create the tag and the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: v${{ needs.version.outputs.new }}
-        run: |
-          description=$(gh api "repos/$GH_REPO/commits/$GITHUB_SHA/pulls" --jq '.[0].body')
-          notes=$(sed -n '/^## Release notes/,/^## /{/^## /!p;}' <<< "$description")
-
-          gh release create "$TAG" --target "$GITHUB_SHA" --notes "$notes"
+          NOTES: ${{ fromJSON(needs.version.outputs.notes) }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --notes "$NOTES"
