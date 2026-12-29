@@ -67,8 +67,18 @@ jobs:
             exit 1
           fi
 
-      - name: Check
-        run: pnpm check
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        if: matrix.template != 'astro-static'
+        run: pnpm test
 
       - name: Build
         run: pnpm build
