@@ -16,7 +16,7 @@ jobs:
     # making a pull request ready, or by commenting `/ocr` on it.
     if: |
       github.actor == github.repository_owner && (
-        github.event.comment.body == '/ocr' ||
+        (github.event.issue.pull_request && github.event.comment.body == '/ocr') ||
         (github.event.pull_request && !github.event.pull_request.draft)
       )
     runs-on: ubuntu-latest
