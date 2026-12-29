@@ -81,11 +81,18 @@ The CLI contains the templates, so a changed template reaches new projects only 
 
 1. Raise `version` in `Cargo.toml` and run `cargo check` to update `Cargo.lock`.
 2. Open a pull request with both. Describe the changes for users in a `## Release notes` section. The text up to the next `##` heading becomes the GitHub Release.
-3. Merge it. The `Publish` workflow builds the binaries and publishes `@sonsu-lee/templates` to npm. Then it creates the tag and the GitHub Release.
+3. Merge it. The `Main` workflow (`publish.yml`) runs the checks and builds the package, then waits for approval.
+4. Open the run in GitHub Actions. Its summary has the version and the release notes, and the `package` artifact is the file that will be published. Then approve the `npm` deployment. The workflow publishes `@sonsu-lee/templates` to npm and creates the tag and the GitHub Release.
 
-A version on npm cannot be replaced, so the pull request is the last place to check a release. When the workflow fails, run only the failed jobs again.
+A version on npm cannot be replaced, so check the release before you approve it. When the workflow fails, run only the failed jobs again.
 
-The workflow needs no token, because the package names `publish.yml` as its [trusted publisher](https://docs.npmjs.com/trusted-publishers). Change that setting on npm before you rename the file or move the repository.
+The workflow needs no token, because the package names `publish.yml` and the `npm` environment as its [trusted publisher](https://docs.npmjs.com/trusted-publishers). To rename the file or move the repository, replace that setting right before a release, because it expires if nothing is published within 2 days:
+
+```sh
+npm trust list @sonsu-lee/templates
+npm trust revoke @sonsu-lee/templates --id <id>
+npm trust github @sonsu-lee/templates --repo sonsu-lee/templates --file publish.yml --env npm --allow-publish
+```
 
 ## License
 
