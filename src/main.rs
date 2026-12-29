@@ -47,6 +47,7 @@ fn main() -> Result<()> {
     // Only a template with a database has this file.
     let has_database = files.iter().any(|(path, _)| *path == "docker-compose.yml");
     let lacks_docker = has_database && !project::is_installed("docker");
+
     println!("\nCreated {} from {template}.\n", destination.display());
     for step in next_steps(&destination, no_install, has_database) {
         println!("  {step}");
