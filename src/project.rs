@@ -28,28 +28,29 @@ pub fn name(destination: &Path) -> Result<String> {
 
 /// Fails when a tool that `prepare` runs is missing.
 pub fn check_tools(install: bool) -> Result<()> {
-    // macOS has a `git` that only asks to install the real one, so finding it is not enough.
-    let has_git = Command::new("git")
-        .arg("--version")
-        .output()
-        .is_ok_and(|output| output.status.success());
-    if !has_git {
-        bail!(
-            "Git is not installed. Install it from https://git-scm.com/downloads, then run this command again"
-        );
+    let mut tools = vec![("git", "https://git-scm.com/downloads")];
+    if install {
+        tools.push(("pnpm", "https://pnpm.io/installation"));
     }
-    // `pnpm --version` fails in a folder that uses another package manager, so pnpm is not run here.
-    if install && !is_on_path("pnpm") {
-        bail!(
-            "pnpm is not installed. Install it from https://pnpm.io/installation, then run this command again"
-        );
+    for (tool, url) in tools {
+        if !is_installed(tool) {
+            bail!("{tool} is not installed. Install it from {url}, then run this command again");
+        }
     }
     Ok(())
 }
 
-pub fn is_on_path(program: &str) -> bool {
+pub fn is_installed(tool: &str) -> bool {
+    // macOS has a `git` that only asks to install the real one, so it has to run. The others are not
+    // run, because `pnpm --version` fails in a folder that uses another package manager.
+    if tool == "git" {
+        return Command::new(tool)
+            .arg("--version")
+            .output()
+            .is_ok_and(|output| output.status.success());
+    }
     env::var_os("PATH")
-        .is_some_and(|path| env::split_paths(&path).any(|dir| dir.join(program).is_file()))
+        .is_some_and(|path| env::split_paths(&path).any(|dir| dir.join(tool).is_file()))
 }
 
 /// Creates `destination` with the files. An existing folder is never touched, and a failed write

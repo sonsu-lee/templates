@@ -46,11 +46,12 @@ fn main() -> Result<()> {
 
     // Only a template with a database has this file.
     let has_database = files.iter().any(|(path, _)| *path == "docker-compose.yml");
+    let lacks_docker = has_database && !project::is_installed("docker");
     println!("\nCreated {} from {template}.\n", destination.display());
     for step in next_steps(&destination, no_install, has_database) {
         println!("  {step}");
     }
-    if has_database && !project::is_on_path("docker") {
+    if lacks_docker {
         println!(
             "\n`pnpm db:up` needs Docker, which is not installed. Install it from https://docs.docker.com/get-docker/"
         );

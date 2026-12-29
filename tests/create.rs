@@ -57,7 +57,7 @@ fn a_missing_git_stops_the_command() {
     let dir = workspace(&["pnpm"]);
 
     let output = create(dir.path(), &["--no-install"]);
-    assert_stopped(dir.path(), &output, "Git is not installed");
+    assert_stopped(dir.path(), &output, "git is not installed");
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn the_git_placeholder_of_macos_does_not_count_as_git() {
     add_tool(dir.path(), "git", "fails");
 
     let output = create(dir.path(), &[]);
-    assert_stopped(dir.path(), &output, "Git is not installed");
+    assert_stopped(dir.path(), &output, "git is not installed");
 }
 
 #[test]
