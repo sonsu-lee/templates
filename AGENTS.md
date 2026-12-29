@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## While you work
+
+- When the same mistake happens a second time, suggest a test or a CI check that catches it. When neither can, suggest a rule for this file, or for the `AGENTS.md` or a skill of the templates if new projects need it too.
+
 ## Code Review Rules
 
 - Write review comments in Korean (합니다체).
