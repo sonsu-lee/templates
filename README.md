@@ -16,7 +16,7 @@ It asks for the folder and the template. To skip the questions, answer them in t
 pnpm create @sonsu-lee/templates my-app --template react-spa
 ```
 
-Without a terminal, it asks nothing and uses the default template when you name none.
+Without a terminal, such as in CI, it asks nothing. The folder is then required, and the template is the default one unless you name another.
 
 The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. When Git or pnpm is missing, it stops before it creates the folder. Run the commands it prints, and the app starts. A template with a database also needs Docker for development.
 
