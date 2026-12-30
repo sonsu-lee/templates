@@ -32,6 +32,13 @@ pub fn check_destination(destination: &Path) -> Result<()> {
     if destination.exists() {
         bail!("`{}` already exists", destination.display());
     }
+    // The parent of a plain `shop` is an empty path.
+    if let Some(parent) = destination.parent()
+        && !parent.as_os_str().is_empty()
+        && !parent.is_dir()
+    {
+        bail!("the folder `{}` does not exist", parent.display());
+    }
     Ok(())
 }
 

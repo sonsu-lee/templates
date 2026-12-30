@@ -25,7 +25,7 @@ The name of the folder becomes the name of the project. The CLI copies the files
 An app that supports [MCP](https://modelcontextprotocol.io) can choose the template and create the project. Ask it for "a blog in ~/dev" or "an internal tool with a login". The app needs the CLI installed, for example with [mise](https://mise.jdx.dev):
 
 ```sh
-mise use --global github:sonsu-lee/templates
+mise use --global github:sonsu-lee/templates pnpm
 ```
 
 Then add this server to the app. The format of the settings can differ between apps.
