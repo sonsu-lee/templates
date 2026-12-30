@@ -4,25 +4,21 @@ Templates for new projects, and the CLI that copies them.
 
 ## Create a project
 
-Install the CLI with [Homebrew](https://brew.sh) on macOS or Linux:
+On macOS or Linux with Node.js 22 or later, pnpm 12, and Git:
 
 ```sh
-brew install sonsu-lee/tap/templates
-templates list                                  # describes the templates
-templates create my-app                         # uses the default template
-templates create my-app --template react-spa    # uses another template
+pnpm create @sonsu-lee/templates
 ```
 
-This also installs pnpm, which downloads the version of Node.js that the project needs. A template with a database also needs Docker for development.
+It asks for the folder and the template. To skip the questions, answer them in the command:
 
-There are two other ways to get the CLI. Both need Git.
+```sh
+pnpm create @sonsu-lee/templates my-app --template react-spa
+```
 
-- With [mise](https://mise.jdx.dev), run `mise use --global github:sonsu-lee/templates pnpm`.
-- With Node.js 22 or later and pnpm 12, run `pnpm dlx @sonsu-lee/templates create my-app`. This installs nothing.
+Without a terminal, such as in CI, it asks nothing. The folder is then required, and the template is the default one unless you name another.
 
-On Linux, the pnpm from Homebrew needs glibc 2.39 or later, which Ubuntu has since 24.04. A minimal system may also lack `libatomic1`, which Node.js needs to start. Install it with the package manager of the system.
-
-The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. When Git or pnpm is missing, it stops before it creates the folder. Run the commands it prints, and the app starts.
+The name of the folder becomes the name of the project. The CLI copies the files and runs `git init` and `pnpm install`. When Git or pnpm is missing, it stops before it creates the folder. Run the commands it prints, and the app starts. A template with a database also needs Docker for development.
 
 ### From an AI app
 
@@ -32,14 +28,14 @@ An app that supports [MCP](https://modelcontextprotocol.io) can choose the templ
 {
   "mcpServers": {
     "templates": {
-      "command": "templates",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "--package=@sonsu-lee/create-templates@latest", "templates", "mcp"]
     }
   }
 }
 ```
 
-If the app does not find `templates`, use the path that `which templates` prints.
+If the app does not find `npx`, use the path that `which npx` prints. Then also add `"env": { "PATH": "..." }` to the server with what `echo $PATH` prints, because `npx` has to find Node.js.
 
 The server does not run `pnpm install`, because an app can stop waiting before it finishes. The app gets it back with the other commands that start the project.
 
@@ -112,17 +108,16 @@ The CLI contains the templates, so a changed template reaches new projects only 
 1. Raise `version` in `Cargo.toml` and run `cargo check` to update `Cargo.lock`.
 2. Open a pull request with both. Describe the changes for users in a `## Release notes` section. The text up to the next `##` heading becomes the GitHub Release.
 3. Merge it. The `Main` workflow (`publish.yml`) runs the checks and builds the package, then waits for approval.
-4. Open the run in GitHub Actions. Its summary has the version and the release notes, and the `package` artifact is the file that will be published. Then approve the `npm` deployment. The workflow publishes `@sonsu-lee/templates` to npm and creates the tag and the GitHub Release, which has the same binaries.
-5. Renovate updates the formula in [`homebrew-tap`](https://github.com/sonsu-lee/homebrew-tap) to the new version on npm. It merges the pull request once the formula installs on macOS and Linux.
+4. Open the run in GitHub Actions. Its summary has the version and the release notes, and the `package` artifact is the file that will be published. Then approve the `npm` deployment. The workflow publishes `@sonsu-lee/create-templates` to npm and creates the tag and the GitHub Release.
 
 A version on npm cannot be replaced, so check the release before you approve it. When the workflow fails, run only the failed jobs again.
 
 The workflow needs no token, because the package names `publish.yml` and the `npm` environment as its [trusted publisher](https://docs.npmjs.com/trusted-publishers). To rename the file or move the repository, replace that setting right before a release, because it expires if nothing is published within 2 days:
 
 ```sh
-npm trust list @sonsu-lee/templates
-npm trust revoke @sonsu-lee/templates --id <id>
-npm trust github @sonsu-lee/templates --repo sonsu-lee/templates --file publish.yml --env npm --allow-publish
+npm trust list @sonsu-lee/create-templates
+npm trust revoke @sonsu-lee/create-templates --id <id>
+npm trust github @sonsu-lee/create-templates --repo sonsu-lee/templates --file publish.yml --env npm --allow-publish
 ```
 
 ## License

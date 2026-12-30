@@ -1,6 +1,5 @@
 //! `templates mcp` lets an AI app list the templates and create a project, over stdio.
 
-use std::env;
 use std::path::PathBuf;
 
 use anyhow::Result;
@@ -9,7 +8,7 @@ use rmcp::schemars::JsonSchema;
 use rmcp::{ServerHandler, ServiceExt, tool, tool_handler, tool_router};
 use serde::Deserialize;
 
-use crate::template;
+use crate::{project, template};
 
 struct Server;
 
@@ -41,11 +40,7 @@ impl Server {
             template,
         }): Parameters<Project>,
     ) -> Result<String, String> {
-        // An app without a shell cannot find out where `~` is.
-        let destination = match (destination.strip_prefix("~"), env::home_dir()) {
-            (Ok(rest), Some(home)) => home.join(rest),
-            _ => destination,
-        };
+        let destination = project::expand_home(destination);
         // The app chooses the folder this server runs in, and the user does not see which one it is.
         if !destination.is_absolute() {
             return Err(format!("{} is not an absolute path", destination.display()));

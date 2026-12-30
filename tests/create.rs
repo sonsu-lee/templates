@@ -3,7 +3,7 @@
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 
 use tempfile::TempDir;
 
@@ -25,9 +25,14 @@ fn add_tool(workspace: &Path, tool: &str, script: &str) {
 }
 
 fn create(workspace: &Path, args: &[&str]) -> Output {
+    templates(workspace, &[&["create", "shop"], args].concat())
+}
+
+/// Runs the CLI without a terminal, so it cannot ask anything.
+fn templates(workspace: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_templates"))
-        .args(["create", "shop"])
         .args(args)
+        .stdin(Stdio::null())
         .current_dir(workspace)
         .env("PATH", workspace.join("bin"))
         .output()
@@ -111,6 +116,18 @@ fn pnpm_is_not_needed_without_the_install() {
     let dir = workspace(&["git"]);
 
     assert!(create(dir.path(), &["--no-install"]).status.success());
+}
+
+#[test]
+fn without_a_terminal_the_folder_is_required_and_the_template_is_the_default() {
+    let dir = workspace(&["git", "pnpm"]);
+
+    let output = templates(dir.path(), &["create"]);
+    assert_stopped(dir.path(), &output, "Name the folder to create");
+
+    let output = create(dir.path(), &[]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("Created shop from next-ssr"), "{stdout}");
 }
 
 #[test]

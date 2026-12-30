@@ -45,6 +45,14 @@ pub fn names() -> Vec<&'static str> {
     TEMPLATES.iter().map(|template| template.name).collect()
 }
 
+/// One line for each name, in the same order.
+pub fn choices() -> Vec<String> {
+    TEMPLATES
+        .iter()
+        .map(|Template { name, good_for, .. }| format!("{name}: {good_for}"))
+        .collect()
+}
+
 /// Describes every template, for people and coding agents that have to choose one.
 pub fn list() -> String {
     let descriptions: Vec<_> = TEMPLATES.iter().map(describe).collect();
