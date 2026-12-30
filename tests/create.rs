@@ -97,7 +97,7 @@ fn the_setup_runs_in_the_new_folder() {
 }
 
 #[test]
-fn a_failed_install_is_reported() {
+fn a_failed_install_is_reported_with_the_commands_that_are_left() {
     let dir = workspace(&["git"]);
     add_tool(dir.path(), "pnpm", "fails");
 
@@ -107,6 +107,11 @@ fn a_failed_install_is_reported() {
     assert!(!output.status.success());
     assert!(
         stderr.contains("shop was created, but `pnpm install --frozen-lockfile` failed there"),
+        "{stderr}"
+    );
+    assert!(
+        stderr
+            .contains("\n  cd shop\n  pnpm install\n  pnpm db:up\n  pnpm db:migrate\n  pnpm dev\n"),
         "{stderr}"
     );
 }
