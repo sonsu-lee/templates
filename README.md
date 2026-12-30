@@ -90,7 +90,7 @@ pnpm check
 - Write skills about what the linter, the type check, and the build do not catch. Include only code that you have run.
 - Write documents and comments the way the `AGENTS.md` of the templates says. All templates have to read as if one person wrote them.
 - A new project starts with the versions in the `pnpm-lock.yaml` of its template. Update versions in the template.
-- Renovate opens the pull requests for new versions, 3 days after their release. It merges them once all checks pass, except for major versions, minor versions before 1.0, and security fixes. `renovate.json` has the rules for this repository, and the one in each template is for new projects.
+- Renovate opens the pull requests for new versions, 3 days after their release. It merges them once all checks pass, except for major versions, versions before 1.0, security fixes, and actions whose tag moved to another commit. The rules come from [`sonsu-lee/.github`](https://github.com/sonsu-lee/.github#renovate-settings), and `renovate.json` adds the ones for this repository. The `renovate.json` in each template is for new projects.
 - Update `oxlint` and `oxlint-tsgolint` together. When their versions do not match, the linter can stop without a result.
 
 ## Add a template

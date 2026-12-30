@@ -1,111 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": [
-    "Similar to the config of style-guide, but kept on its own because the needs differ.",
-    "Renovate owns every branch that starts with chore/renovate- and may delete it, so do not use the prefix for other branches.",
-    "Renovate cannot parse the typescript:peer override that next-ssr and react-spa have in pnpm-workspace.yaml, and stops with ERR_PNPM_INVALID_SELECTOR. Remove the file from ignorePaths when https://github.com/renovatebot/renovate/pull/48741 is released.",
-    "platformAutomerge is off because the auto-merge of GitHub waits only for required checks, and the audit is not one of them."
-  ],
-  "extends": ["helpers:githubDigestChangelogs", "mergeConfidence:age-confidence-badges"],
-  "enabledManagers": ["npm", "cargo", "docker-compose", "github-actions", "nodenv"],
+  "description": "Renovate cannot parse the typescript:peer override that next-ssr and react-spa have in pnpm-workspace.yaml, and stops with ERR_PNPM_INVALID_SELECTOR. Remove the file from ignorePaths when https://github.com/renovatebot/renovate/pull/48741 is released.",
+  "extends": ["github>sonsu-lee/.github"],
   "ignorePaths": ["**/node_modules/**", "templates/*/pnpm-workspace.yaml"],
-  "configMigration": true,
-  "dependencyDashboard": {
-    "enabled": true,
-    "osvVulnerabilitySummary": "all",
-    "reportAbandonment": true
-  },
-  "abandonmentThreshold": "1 year",
-  "branchPrefix": "chore/renovate-",
-  "branchNameStrict": true,
-  "semanticCommits": "enabled",
-  "semanticCommitType": "chore",
-  "semanticCommitScope": "deps",
-  "commitMessageTopic": "{{depName}}",
-  "prConcurrentLimit": 5,
-  "ignoreScripts": true,
-  "minimumReleaseAge": "3 days",
-  "minimumReleaseAgeBehaviour": "timestamp-required",
-  "internalChecksFilter": "strict",
-  "minimumReleaseAgePackageManagerSync": true,
-  "npm": {
-    "minimumReleaseAgePackageManager": "3 days"
-  },
-  "platformAutomerge": false,
-  "osvVulnerabilityAlerts": true,
-  "vulnerabilityAlerts": {
-    "description": "Without the [SECURITY] suffix, titles stay within the 72 characters of commitlint. The label marks them instead.",
-    "labels": ["security"],
-    "commitMessageSuffix": "",
-    "vulnerabilityFixStrategy": "lowest",
-    "automerge": false
-  },
-  "toolSettings": {
-    "minimumReleaseAgeExcludeSecurityUpdates": true
-  },
-  "lockFileMaintenance": {
-    "description": "pnpm itself keeps new versions out of the lockfile for 3 days, so Renovate does not have to wait.",
-    "enabled": true,
-    "minimumReleaseAge": null,
-    "schedule": ["at any time"],
-    "automerge": true
-  },
   "packageRules": [
-    {
-      "description": "Merge everything but major versions once all checks pass.",
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "pinDigest",
-        "digest",
-        "bump",
-        "lockfileUpdate"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Before 1.0, a minor version may break something, so a person merges it.",
-      "matchUpdateTypes": ["minor"],
-      "matchCurrentVersion": "/^[~^]?0\\./",
-      "automerge": false
-    },
     {
       "description": "Cargo has no waiting time for the crates that others depend on, so do not refresh Cargo.lock as a whole.",
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "enabled": false
-    },
-    {
-      "description": "The engines field is the Node.js support promised to users of the CLI, not the version for development.",
-      "matchDepTypes": ["engines"],
-      "enabled": false
-    },
-    {
-      "description": "Pin development dependencies to exact versions, so every install runs the same tools.",
-      "matchDepTypes": ["devDependencies"],
-      "rangeStrategy": "pin"
-    },
-    {
-      "description": "Pin GitHub Actions to commit SHAs, which cannot change later.",
-      "matchDepTypes": ["action", "workflow"],
-      "pinDigests": true
-    },
-    {
-      "description": "Shared workflows come from the same owner. Following main lets one change reach every repository.",
-      "matchPackageNames": ["sonsu-lee/.github"],
-      "pinDigests": false
-    },
-    {
-      "description": "These updates have no release date, so they cannot wait for minimumReleaseAge.",
-      "matchUpdateTypes": ["pin", "pinDigest", "bump", "lockfileUpdate", "rollback"],
-      "minimumReleaseAge": null
-    },
-    {
-      "description": "The digest of a Docker tag has no release date either.",
-      "matchDatasources": ["docker"],
-      "matchUpdateTypes": ["digest"],
-      "minimumReleaseAge": null
     },
     {
       "description": "A new major version of PostgreSQL needs a migration of the data.",
@@ -121,49 +24,9 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "When their versions do not match, the linter can stop without a result.",
-      "matchPackageNames": ["oxlint", "oxlint-tsgolint"],
-      "groupName": "oxlint"
-    },
-    {
       "description": "The compiler, the runtime, and the lint plugin share one version.",
       "matchPackageNames": ["@stylexjs/**"],
       "groupName": "stylex"
-    },
-    {
-      "description": "Keep the runtime and the lint plugin together.",
-      "matchPackageNames": ["@tanstack/react-query", "@tanstack/eslint-plugin-query"],
-      "groupName": "tanstack-query"
-    },
-    {
-      "description": "Keep the runtime, the CLI, and the plugins together.",
-      "matchPackageNames": [
-        "@tanstack/react-router",
-        "@tanstack/router-cli",
-        "@tanstack/router-plugin",
-        "@tanstack/eslint-plugin-router"
-      ],
-      "groupName": "tanstack-router"
-    },
-    {
-      "description": "Keep the runtime and its types together.",
-      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
-      "groupName": "react"
-    },
-    {
-      "description": "Keep the CLI and its config together.",
-      "matchPackageNames": ["@commitlint/**"],
-      "groupName": "commitlint"
-    },
-    {
-      "description": "Renovate reads no locked version for this range, so only bump brings new Node.js releases.",
-      "matchDepTypes": ["devEngines.runtime"],
-      "rangeStrategy": "bump"
-    },
-    {
-      "description": "npm does not know which Node.js versions are LTS. Raise this together with .node-version.",
-      "matchPackageNames": ["@types/node"],
-      "allowedVersions": "<27"
     },
     {
       "description": "Code on TypeScript 6 stays there until typescript-eslint supports TypeScript 7.",
