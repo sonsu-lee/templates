@@ -92,9 +92,9 @@
       "pinDigests": true
     },
     {
-      "description": "Renovate does not update ocr_version in ocr-review.yml, which has to match. Change it in the same pull request before merging.",
-      "matchPackageNames": ["alibaba/open-code-review"],
-      "automerge": false
+      "description": "Shared workflows come from the same owner. Following main lets one change reach every repository.",
+      "matchPackageNames": ["sonsu-lee/.github"],
+      "pinDigests": false
     },
     {
       "description": "These updates have no release date, so they cannot wait for minimumReleaseAge.",
