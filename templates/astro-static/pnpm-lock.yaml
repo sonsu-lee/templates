@@ -2873,8 +2873,8 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
-  synckit@0.12.5:
-    resolution: {integrity: sha512-2OzFh+skG6WSFgMyTZQJk0POi7SBzsf4mCj3zPzxNrpMg/bDVg3d0bnq6w4P+UNg7WKbGufevjg9eqwcpRQphA==}
+  synckit@0.12.6:
+    resolution: {integrity: sha512-Z1YecCftKMEqT0teqsrVHY7NmPbpzf9kS5Jtxg+iVsCvf7QEXAZV26kEeiH5XWx4bmUwnHyN3mBEy8IDTq7h8g==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
   tiny-inflate@1.0.3:
@@ -4822,7 +4822,7 @@ snapshots:
       globals: 17.15.1
       postcss: 8.5.35
       postcss-selector-parser: 7.2.1
-      synckit: 0.12.5
+      synckit: 0.12.6
     optionalDependencies:
       '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
     transitivePeerDependencies:
@@ -5625,7 +5625,7 @@ snapshots:
       picocolors: 1.1.1
       sax: 1.6.1
 
-  synckit@0.12.5:
+  synckit@0.12.6:
     dependencies:
       '@pkgr/core': 0.3.6
 
