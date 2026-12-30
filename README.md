@@ -108,7 +108,7 @@ The CLI contains the templates, so a changed template reaches new projects only 
 1. Raise `version` in `Cargo.toml` and run `cargo check` to update `Cargo.lock`.
 2. Open a pull request with both. Describe the changes for users in a `## Release notes` section. The text up to the next `##` heading becomes the GitHub Release.
 3. Merge it. The `Main` workflow (`publish.yml`) runs the checks and builds the package, then waits for approval.
-4. Open the run in GitHub Actions. Its summary has the version and the release notes, and the `package` artifact is the file that will be published. Then approve the `npm` deployment. The workflow publishes `@sonsu-lee/create-templates` to npm and creates the tag and the GitHub Release, which has the same binaries.
+4. Open the run in GitHub Actions. Its summary has the version and the release notes, and the `package` artifact is the file that will be published. Then approve the `npm` deployment. The workflow publishes `@sonsu-lee/create-templates` to npm and creates the tag and the GitHub Release.
 
 A version on npm cannot be replaced, so check the release before you approve it. When the workflow fails, run only the failed jobs again.
 
