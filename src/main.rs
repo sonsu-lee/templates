@@ -3,6 +3,7 @@
 
 mod mcp;
 mod project;
+mod prompt;
 mod template;
 
 use std::path::{Path, PathBuf};
@@ -23,10 +24,10 @@ enum Command {
     /// Create a project in a new folder
     Create {
         /// Folder to create. Its name becomes the project name
-        destination: PathBuf,
+        destination: Option<PathBuf>,
         /// Template to copy. `templates list` describes them
-        #[arg(long, default_value = template::DEFAULT, value_parser = PossibleValuesParser::new(template::names()))]
-        template: String,
+        #[arg(long, value_parser = PossibleValuesParser::new(template::names()))]
+        template: Option<String>,
         /// Skip `pnpm install`
         #[arg(long)]
         no_install: bool,
@@ -43,7 +44,11 @@ fn main() -> Result<()> {
             destination,
             template,
             no_install,
-        } => println!("\n{}", create(&destination, &template, no_install)?),
+        } => {
+            let destination = destination.map_or_else(prompt::destination, Ok)?;
+            let template = template.map_or_else(prompt::template, Ok)?;
+            println!("\n{}", create(&destination, &template, no_install)?);
+        }
         Command::List => println!("{}", template::list()),
         Command::Mcp => mcp::serve()?,
     }
@@ -87,17 +92,6 @@ fn next_steps(destination: &Path, no_install: bool, has_database: bool) -> Vec<S
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_default_template_is_used_when_none_is_chosen() {
-        let cli = Cli::try_parse_from(["templates", "create", "shop"]).unwrap();
-
-        let Command::Create { template, .. } = cli.command else {
-            panic!("`create` was not parsed as Create");
-        };
-        assert_eq!(template, template::DEFAULT);
-        assert!(template::names().contains(&template.as_str()));
-    }
 
     #[test]
     fn the_next_steps_include_only_what_is_left_to_do() {

@@ -1,5 +1,5 @@
 {
-  "name": "@sonsu-lee/templates",
+  "name": "@sonsu-lee/create-templates",
   "version": "0.0.0",
   "description": "Creates a project from a template",
   "license": "MIT",
@@ -9,6 +9,7 @@
   },
   "type": "module",
   "bin": {
+    "create-templates": "create.js",
     "templates": "cli.js"
   },
   "files": [
