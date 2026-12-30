@@ -35,7 +35,7 @@ An app that supports [MCP](https://modelcontextprotocol.io) can choose the templ
 }
 ```
 
-If the app does not find `npx`, use the path that `which npx` prints.
+If the app does not find `npx`, use the path that `which npx` prints. Then also add `"env": { "PATH": "..." }` to the server with what `echo $PATH` prints, because `npx` has to find Node.js.
 
 The server does not run `pnpm install`, because an app can stop waiting before it finishes. The app gets it back with the other commands that start the project.
 
