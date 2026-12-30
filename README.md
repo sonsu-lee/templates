@@ -22,26 +22,20 @@ The name of the folder becomes the name of the project. The CLI copies the files
 
 ### From an AI app
 
-An app that supports [MCP](https://modelcontextprotocol.io) can choose the template and create the project. Ask it for "a blog in ~/dev" or "an internal tool with a login". The app needs the CLI installed, for example with [mise](https://mise.jdx.dev):
-
-```sh
-mise use --global github:sonsu-lee/templates pnpm
-```
-
-Then add this server to the app. The format of the settings can differ between apps.
+An app that supports [MCP](https://modelcontextprotocol.io) can choose the template and create the project. Ask it for "a blog in ~/dev" or "an internal tool with a login". Add this server to the app. The format of the settings can differ between apps.
 
 ```json
 {
   "mcpServers": {
     "templates": {
-      "command": "templates",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "--package=@sonsu-lee/create-templates@latest", "templates", "mcp"]
     }
   }
 }
 ```
 
-If the app does not find `templates`, use the path that `which templates` prints.
+If the app does not find `npx`, use the path that `which npx` prints.
 
 The server does not run `pnpm install`, because an app can stop waiting before it finishes. The app gets it back with the other commands that start the project.
 
