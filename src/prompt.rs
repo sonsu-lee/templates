@@ -1,7 +1,7 @@
 //! Asks for what `templates create` was not told. Without a terminal, nobody can answer.
 
 use std::io::{self, IsTerminal};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use anyhow::{Result, bail};
 use inquire::validator::Validation;
@@ -9,23 +9,29 @@ use inquire::{Select, Text};
 
 use crate::{project, template};
 
+/// The questions go to stderr.
+fn can_ask() -> bool {
+    io::stdin().is_terminal() && io::stderr().is_terminal()
+}
+
 pub fn destination() -> Result<PathBuf> {
-    if !io::stdin().is_terminal() {
+    if !can_ask() {
         bail!("Name the folder to create, such as `my-app`");
     }
     let folder = Text::new("Folder to create:")
         .with_validator(|folder: &str| {
-            Ok(match project::name(Path::new(folder)) {
-                Ok(_) => Validation::Valid,
+            let folder = project::expand_home(folder.into());
+            Ok(match project::check_destination(&folder) {
+                Ok(()) => Validation::Valid,
                 Err(error) => Validation::Invalid(error.into()),
             })
         })
         .prompt()?;
-    Ok(folder.into())
+    Ok(project::expand_home(folder.into()))
 }
 
 pub fn template() -> Result<String> {
-    if !io::stdin().is_terminal() {
+    if !can_ask() {
         return Ok(template::DEFAULT.into());
     }
     let names = template::names();

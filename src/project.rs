@@ -1,6 +1,6 @@
 //! Writes a project to disk and makes it ready to run.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{env, fs, io};
 
@@ -24,6 +24,23 @@ pub fn name(destination: &Path) -> Result<String> {
         );
     }
     Ok(name.to_owned())
+}
+
+/// Fails when a project cannot be created there.
+pub fn check_destination(destination: &Path) -> Result<()> {
+    name(destination)?;
+    if destination.exists() {
+        bail!("`{}` already exists", destination.display());
+    }
+    Ok(())
+}
+
+/// Replaces a leading `~`, which only a shell does by itself.
+pub fn expand_home(path: PathBuf) -> PathBuf {
+    match (path.strip_prefix("~"), env::home_dir()) {
+        (Ok(rest), Some(home)) => home.join(rest),
+        _ => path,
+    }
 }
 
 /// Fails when a tool that `prepare` runs is missing.

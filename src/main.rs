@@ -45,7 +45,10 @@ fn main() -> Result<()> {
             template,
             no_install,
         } => {
+            // Nobody should answer a question first and then learn that something else is wrong.
+            project::check_tools(!no_install)?;
             let destination = destination.map_or_else(prompt::destination, Ok)?;
+            project::check_destination(&destination)?;
             let template = template.map_or_else(prompt::template, Ok)?;
             println!("\n{}", create(&destination, &template, no_install)?);
         }
