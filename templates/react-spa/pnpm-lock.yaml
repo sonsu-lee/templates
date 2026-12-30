@@ -1831,8 +1831,8 @@ packages:
   ajv@6.15.1:
     resolution: {integrity: sha512-mKs4JNcB+u0Oc33E0AWfBgLCy4SCWKhJHBgpwxem9SwAR4x7AOPWdz/3qhAOQdyNMDMgyE6TttQD7uacwzYj3w==}
 
-  ajv@8.20.0:
-    resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
+  ajv@8.21.0:
+    resolution: {integrity: sha512-Eyl0v5TPG03C86vR1zCZ0FWzVkgnLBKhjRcw9UgatB4nKgQtjdyJkfz2ZZtELcr8Mi/8hYgaHs8dDN5vRkwgTA==}
 
   ansi-regex@6.6.0:
     resolution: {integrity: sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==}
@@ -1842,8 +1842,8 @@ packages:
     resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
     engines: {node: '>=12'}
 
-  ansis@4.6.0:
-    resolution: {integrity: sha512-wz6SzXjMHELF8Q0dvMj3HKSRvnOxFwE91kH2BSgAf3ogDujfsjCdwUAsMfKtFonIIH8zSJHJXjeeDeyBkUP5ZQ==}
+  ansis@4.6.1:
+    resolution: {integrity: sha512-9t65sqMkQmFgnUfOoohPxiS5Smax/Gl/u4QvNCupaKrjsy4w9Xx7/UIiSSePlFsLfYZgjkjOYFcCmXl3+1ReBg==}
     engines: {node: '>=14'}
 
   argparse@2.0.1:
@@ -3265,7 +3265,7 @@ snapshots:
   '@commitlint/config-validator@21.3.0':
     dependencies:
       '@commitlint/types': 21.3.0
-      ajv: 8.20.0
+      ajv: 8.21.0
 
   '@commitlint/ensure@21.3.0':
     dependencies:
@@ -4057,7 +4057,7 @@ snapshots:
       '@babel/generator': 7.29.21
       '@babel/parser': 7.29.21
       '@babel/types': 7.29.20
-      ansis: 4.6.0
+      ansis: 4.6.1
       babel-dead-code-elimination: 1.0.12
       diff: 9.0.0
       pathe: 2.0.3
@@ -4253,7 +4253,7 @@ snapshots:
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
 
-  ajv@8.20.0:
+  ajv@8.21.0:
     dependencies:
       fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
@@ -4264,7 +4264,7 @@ snapshots:
 
   ansi-styles@6.2.3: {}
 
-  ansis@4.6.0: {}
+  ansis@4.6.1: {}
 
   argparse@2.0.1: {}
 
