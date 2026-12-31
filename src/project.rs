@@ -50,7 +50,7 @@ pub fn expand_home(path: PathBuf) -> PathBuf {
     }
 }
 
-/// Fails when a tool that `prepare` runs is missing.
+/// Fails when a tool that the setup runs is missing.
 pub fn check_tools(install: bool) -> Result<()> {
     let mut tools = vec![("git", "https://git-scm.com/downloads")];
     if install {
@@ -101,17 +101,16 @@ fn write_files(destination: &Path, files: &[(&str, Vec<u8>)]) -> Result<()> {
     Ok(())
 }
 
-/// Runs the setup commands. `pnpm install` also installs the Git hooks, so the repository comes first.
-pub fn prepare(destination: &Path, install: bool) -> Result<()> {
+pub fn init_git(destination: &Path) -> Result<()> {
     run(
         destination,
         "git",
         &["init", "--quiet", "--initial-branch=main"],
-    )?;
-    if install {
-        run(destination, "pnpm", &["install", "--frozen-lockfile"])?;
-    }
-    Ok(())
+    )
+}
+
+pub fn install(destination: &Path) -> Result<()> {
+    run(destination, "pnpm", &["install", "--frozen-lockfile"])
 }
 
 fn run(directory: &Path, program: &str, args: &[&str]) -> Result<()> {

@@ -8,7 +8,7 @@ mod template;
 
 use std::path::{Path, PathBuf};
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use clap::builder::PossibleValuesParser;
 use clap::{Parser, Subcommand};
 
@@ -63,26 +63,38 @@ fn create(destination: &Path, template: &str, no_install: bool) -> Result<String
     let name = project::name(destination)?;
     project::check_tools(!no_install)?;
     project::write(destination, &template::files(template, &name))?;
-    project::prepare(destination, !no_install)?;
-
-    let has_database = template::has_database(template);
-    let mut message = format!(
-        "Created {} from {template}.\n\n  {}",
+    // `pnpm install` also installs the Git hooks, so the repository comes first.
+    project::init_git(destination)?;
+    if !no_install && let Err(error) = project::install(destination) {
+        // The folder exists now, so running this command again would not help.
+        bail!(
+            "{error:#}. Fix the problem, then run:\n\n{}",
+            how_to_start(destination, template, true)
+        );
+    }
+    Ok(format!(
+        "Created {} from {template}.\n\n{}",
         destination.display(),
-        next_steps(destination, no_install, has_database).join("\n  ")
-    );
+        how_to_start(destination, template, no_install)
+    ))
+}
+
+fn how_to_start(destination: &Path, template: &str, needs_install: bool) -> String {
+    let has_database = template::has_database(template);
+    let steps = next_steps(destination, needs_install, has_database).join("\n  ");
+    let mut message = format!("  {steps}");
     if has_database && !project::is_installed("docker") {
         // An app can start the server with a short `PATH`, so Docker may be installed after all.
         message.push_str("\n\n`pnpm db:up` needs Docker, which was not found. If it is not installed, get it from https://docs.docker.com/get-docker/");
     }
-    Ok(message)
+    message
 }
 
-fn next_steps(destination: &Path, no_install: bool, has_database: bool) -> Vec<String> {
+fn next_steps(destination: &Path, needs_install: bool, has_database: bool) -> Vec<String> {
     let folder = destination.to_string_lossy();
     let folder = shlex::try_quote(&folder).expect("a path has no NUL");
     let mut steps = vec![format!("cd {folder}")];
-    if no_install {
+    if needs_install {
         steps.push("pnpm install".into());
     }
     if has_database {
