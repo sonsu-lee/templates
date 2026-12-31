@@ -198,8 +198,8 @@ importers:
         specifier: 0.19.2
         version: 0.19.2
       '@tanstack/react-query':
-        specifier: 5.108.11
-        version: 5.108.11(@types/react@19.3.4)(react@19.3.1)
+        specifier: 5.109.0
+        version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router':
         specifier: 1.172.1
         version: 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -239,7 +239,7 @@ importers:
         version: 21.3.0
       '@sonsu-lee/oxlint-config':
         specifier: 0.5.1
-        version: 0.5.1(@stylexjs/eslint-plugin@0.19.2)(@tanstack/eslint-plugin-query@5.108.11(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(@tanstack/eslint-plugin-router@1.163.1(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))
+        version: 0.5.1(@stylexjs/eslint-plugin@0.19.2)(@tanstack/eslint-plugin-query@5.109.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(@tanstack/eslint-plugin-router@1.163.1(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))
       '@stylexjs/eslint-plugin':
         specifier: 0.19.2
         version: 0.19.2
@@ -247,8 +247,8 @@ importers:
         specifier: 0.19.2
         version: 0.19.2(unplugin@2.3.11)
       '@tanstack/eslint-plugin-query':
-        specifier: 5.108.11
-        version: 5.108.11(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
+        specifier: 5.109.0
+        version: 5.109.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
       '@tanstack/eslint-plugin-router':
         specifier: 1.163.1
         version: 1.163.1(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
@@ -1491,8 +1491,8 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
-  '@tanstack/eslint-plugin-query@5.108.11':
-    resolution: {integrity: sha512-h/K5oF8CSZU56Mw4r/b8ZqviA3yFk6dtBvuZ4GWUNNB0MqcbIx8FebEKvtsmBaj8VcPB6ghkmJvf3ed2iJyIyw==}
+  '@tanstack/eslint-plugin-query@5.109.0':
+    resolution: {integrity: sha512-c5xwqw030DnzPriqRq2vhmbPvYpKhXJTqhwaxKIRAT2IfxGQnec2QtOUbXLVu/7Iat76nBrLPgCHfATuw943aA==}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: ^5.6.0 || ^6.0.0 || ^7.0.0
@@ -1509,11 +1509,11 @@ packages:
     resolution: {integrity: sha512-2OhfbIrTd4op25wMunjAIqdBpTzcI5aBMy95x+5XdRJdtqKcP2/M/A0ODKmcfCz7GriNsOX24UYt2zK3qJY+0A==}
     engines: {node: '>=20.19'}
 
-  '@tanstack/query-core@5.108.11':
-    resolution: {integrity: sha512-+sNEl9tmsH9Zb2uQYH72ykLzINthofxFpaJP0F4vXpER7ok+EDXeJDq4bv50rMEpADd/RsTWuVkFecUOmnfbhQ==}
+  '@tanstack/query-core@5.109.0':
+    resolution: {integrity: sha512-D4HU6uqb2+PQfew0sr2nPJNrN3r10DNohrrlRoqaPXu8UznIt0VlIpfVRAlihfnmt3J0clIc/inD5qja5c2Weg==}
 
-  '@tanstack/react-query@5.108.11':
-    resolution: {integrity: sha512-ehgquVaqgCi8s+HfFvqKx/EZkiO3+RdO969OsdRI5EyIN1jiHXRGymWcGyOapIaP+573eNsqOaNwzprciAKJNg==}
+  '@tanstack/react-query@5.109.0':
+    resolution: {integrity: sha512-qjyRLMe2kAm2yfoKdj+epKcQ/OcFggVDvDAr1MHxrOnoRKTx9oHqdynnVXjuIG8NsP861td1QvwD4OTesUSdwg==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -3893,13 +3893,13 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.1': {}
 
-  '@sonsu-lee/oxlint-config@0.5.1(@stylexjs/eslint-plugin@0.19.2)(@tanstack/eslint-plugin-query@5.108.11(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(@tanstack/eslint-plugin-router@1.163.1(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))':
+  '@sonsu-lee/oxlint-config@0.5.1(@stylexjs/eslint-plugin@0.19.2)(@tanstack/eslint-plugin-query@5.109.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(@tanstack/eslint-plugin-router@1.163.1(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))':
     dependencies:
       '@sonsu-lee/oxlint-plugin': 0.5.1
       oxlint: 1.99.0(oxlint-tsgolint@7.1.2000)
     optionalDependencies:
       '@stylexjs/eslint-plugin': 0.19.2
-      '@tanstack/eslint-plugin-query': 5.108.11(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
+      '@tanstack/eslint-plugin-query': 5.109.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
       '@tanstack/eslint-plugin-router': 1.163.1(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
       oxlint-tsgolint: 7.1.2000
 
@@ -3948,7 +3948,7 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
-  '@tanstack/eslint-plugin-query@5.108.11(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)':
+  '@tanstack/eslint-plugin-query@5.109.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)':
     dependencies:
       '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
       eslint: 10.17.0(jiti@2.7.0)
@@ -3971,11 +3971,11 @@ snapshots:
 
   '@tanstack/history@1.162.6': {}
 
-  '@tanstack/query-core@5.108.11': {}
+  '@tanstack/query-core@5.109.0': {}
 
-  '@tanstack/react-query@5.108.11(@types/react@19.3.4)(react@19.3.1)':
+  '@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.11
+      '@tanstack/query-core': 5.109.0
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
